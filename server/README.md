@@ -31,3 +31,12 @@ Order: invalid input, over cap, no price, stale price (>10 min), no ceiling, SKR
 ## Not covered yet (Step 3+)
 
 Grant, pull, swap and revoke are not in this server yet. Live CoinGecko calls are UNTESTED until a key is configured: all tests inject `fetch`.
+
+## Chain layer (src/chain/): what came from nuntius
+
+Copied unchanged from github.com/seekdaseek/nuntius (local /Volumes/D/nuntius, commit d321ea7, 2026-10-24), server/src: `mandate-chain.ts`, `allowance.ts`, `tx.ts`, `program-accounts.ts`, `test/localnet.ts`, `allowance.localnet.test.ts`, `mandate-chain.localnet.test.ts`. Program: Solana Subscriptions and Allowances `De1egAFMkMWZSN5rYXRj9CAdheBamobVNubTsi9avR44`. The localnet tests skip unless `LOCALNET_RPC` points at a loopback validator:
+
+    solana-test-validator --reset --clone-upgradeable-program De1egAFMkMWZSN5rYXRj9CAdheBamobVNubTsi9avR44 --url https://api.mainnet-beta.solana.com
+    LOCALNET_RPC=http://127.0.0.1:8899 npm test
+
+Results of the 14 localnet tests are in `docs/localnet-mainnet-clone.txt` and `docs/localnet-devnet-clone.txt`.

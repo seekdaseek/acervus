@@ -1,0 +1,32 @@
+# local validator, program cloned from MAINNET (Data Length: 133856 (0x20ae0) bytes; mainnet binary sha256 af3cefa5947173e0...)
+# 2026-12-06T13:17:23Z
+▶ the grant caps the token allowance at the lifetime total, on the real program
+  ▶ pulls succeed up to the total; the allowance reaches 0 and the delegate clears itself
+    ✔ revoke after the allowance is spent still ends with delegate none (415.850792ms)
+  ✔ pulls succeed up to the total; the allowance reaches 0 and the delegate clears itself (11779.089959ms)
+  ✔ the token program refuses a pull the program allows once the allowance is short (6461.922ms)
+  ▶ a second permission on the same mint raises the allowance by exactly its total
+    ✔ revoking one of two lowers the allowance to what the other can still take (412.221459ms)
+    ✔ revoking the last one ends with delegate none (814.839334ms)
+  ✔ a second permission on the same mint raises the allowance by exactly its total (6877.443125ms)
+✔ the grant caps the token allowance at the lifetime total, on the real program (25910.712625ms)
+    grant signature 2jhnJrTMSCLb3uVGkQD1CZ5FjMAGjwdjyVDtjrWH1pa62TM3LaapcvsSLesRS7cEgrFoNQN6gY46qvzZGpNpaqSm
+▶ mandate life cycle on the real program
+  ✔ grant: one transaction, one signer, authority created in the same transaction (426.8805ms)
+    pull signature 3U1vfwtDsYTaxxc1hQMjzMAdkWxkuxzAHEBbpazotu1c5cuVHrXrc29iL656ek4L8UAij1R7yZdWBwfZWYUoUQjK
+  ✔ pull within the cap: signed by the delegatee alone (816.628ms)
+    refused signature 44V742GmYfaS4QBtktS965xozZCWPXgXT5Dp5fhEpb8CiTJBK3ixd1Xb6y7DxMBvVnUGBEDhfFrJfPrDrME6gwG7 err {"InstructionError":[0,{"Custom":400}]}
+  ✔ over-cap pull: the chain refuses with 0x190 and nothing moves (1232.327042ms)
+  ✔ second mandate on the same mint: authority exists, real init_id, still one signer (824.710542ms)
+  ✔ revoke one of two: delegation closed, authority kept for the other (822.981625ms)
+    revoke signature 3kCMXZdUZhd3zKcxJ5d2uieFUuLZm8fHKGYnqyEVSDFMtJRaXZRCP9U9n39q7ZyZYBBy93XmBvW7y6NqAD2WeFL4
+  ✔ revoke the last: one transaction clears the SPL delegate too (1227.076666ms)
+✔ mandate life cycle on the real program (7903.860583ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 26073.929334
