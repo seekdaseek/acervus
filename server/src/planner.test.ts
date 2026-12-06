@@ -1,0 +1,149 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import type { AddressInfo } from 'node:net'
+import { createApp } from './app.js'
+import { CoingeckoClient } from './coingecko.js'
+import { loadConfig } from './config.js'
+import { Store } from './db.js'
+import { Planner, WEEK_S, type PlanChain, type PullResult } from './planner.js'
+
+const OWNER = 'ASCQRp616JVQKMpynYfcPVdKPext719WUf7CuFcnnatX'
+const MINT = '11111111111111111111111111111112'
+const NOW = 1_800_000_000_000
+
+const clock = { t: NOW }
+function rig(opts: { network?: 'devnet' | 'mainnet'; price?: number; avg?: number; onChain?: boolean; pull?: PullResult } = {}) {
+  const cfg = loadConfig({ COINGECKO_API_KEY: 'K', ACERVUS_NETWORK: opts.network ?? 'devnet' })
+  const store = new Store(':memory:')
+  const price = opts.price ?? 100, avg = opts.avg ?? 120
+  const fetchFn = (async (url: string) => {
+    if (url.includes('/simple/price')) return new Response(JSON.stringify({ solana: { usd: price, last_updated_at: clock.t / 1000 } }))
+    if (url.includes('/market_chart')) return new Response(JSON.stringify({ prices: Array.from({ length: 30 }, (_, i) => [i, avg]) }))
+    return new Response('{}', { status: 500 })
+  }) as unknown as typeof fetch
+  const cg = new CoingeckoClient({ plan: cfg.cgPlan, apiKey: cfg.cgApiKey, log: store, fetchFn, now: () => clock.t })
+  clock.t = NOW
+  const calls: string[] = []
+  let onChain = opts.onChain ?? true
+  let pullResult: PullResult = opts.pull ?? { ok: true, signature: 'pullsig1' }
+  const chain: PlanChain & { setOnChain(v: boolean): void; setPull(p: PullResult): void; calls: string[] } = {
+    calls,
+    setOnChain: (v) => { onChain = v }, setPull: (p) => { pullResult = p },
+    async buildGrant(t) { calls.push(`grant ${t.weeklyBase} ${t.expiryTs}`); return { transactionBase64: 'AAAA', delegationPda: 'PDA1', allowance: t.weeklyBase * 4n } },
+    async delegationsFor() { return onChain ? ['PDA1'] : [] },
+    async delegatedAmount() { return { delegate: onChain ? 'AUTH' : null, delegatedAmount: onChain ? '20000000' : '0' } },
+    async ensureStash(_o, _m, ex) { calls.push('stash'); return ex ?? 'STASH1' },
+    async pull() { calls.push('pull'); return pullResult },
+    async buildRevoke() { return { transactionBase64: 'BBBB', revokesAuthority: true } },
+  }
+  const planner = new Planner(cfg, cg, store, chain, MINT, () => clock.t)
+  return { cfg, store, cg, chain, planner }
+}
+const body = (o: Record<string, unknown> = {}) => ({ owner: OWNER, token: 'SOL', weeklyUsdc: 5, weeks: 4, ...o })
+async function makePlan(r: ReturnType<typeof rig>, extra: Record<string, unknown> = {}) {
+  const g = await r.planner.grantTx(body(extra))
+  await r.planner.registerPlan({ ...body(extra), nonce: g.nonce, delegationPda: g.delegationPda, expiryTs: g.expiryTs, signature: 'grantsig' })
+  return g
+}
+
+test('grantTx: 5 USDC/week x 4 weeks, weekly 5_000_000, lifetime 20_000_000, expiry = now + 4 weeks', async () => {
+  const r = rig(); const g = await r.planner.grantTx(body())
+  assert.equal(g.weeklyBase, '5000000'); assert.equal(g.lifetimeTotalBase, '20000000')
+  assert.equal(g.expiryTs, NOW / 1000 + 4 * Number(WEEK_S)); assert.equal(g.transactionBase64, 'AAAA')
+})
+
+test('grantTx refuses: over the network cap, bad owner, bad token, bad weeks, nonpositive amount', async () => {
+  const r = rig({ network: 'mainnet' })
+  for (const bad of [{ weeklyUsdc: 5.01 }, { owner: 'nope' }, { token: 'BTC' }, { weeks: 0 }, { weeks: 53 }, { weeks: 1.5 }, { weeklyUsdc: 0 }, { weeklyUsdc: -1 }, { ceilingUsd: -3 }]) {
+    await assert.rejects(r.planner.grantTx(body(bad)), /must be|over the|cap|whole number/, JSON.stringify(bad))
+  }
+  await r.planner.grantTx(body({ weeklyUsdc: 5 })) // exactly the mainnet cap is fine
+})
+
+test('registerPlan only keeps a grant that is really on chain', async () => {
+  const r = rig({ onChain: false }); const g = await r.planner.grantTx(body())
+  await assert.rejects(r.planner.registerPlan({ ...body(), nonce: g.nonce, delegationPda: g.delegationPda }), /not on chain/)
+  r.chain.setOnChain(true)
+  const reg = await r.planner.registerPlan({ ...body(), nonce: g.nonce, delegationPda: g.delegationPda, expiryTs: g.expiryTs })
+  assert.equal(reg.delegatedAmountBase, '20000000') // the number the grant screen quotes
+})
+
+test('runNow BUY on devnet pulls into the stash and is labelled PULL ONLY, never a buy', async () => {
+  const r = rig({ price: 100, avg: 120 }); await makePlan(r)
+  const out = await r.planner.runNow(OWNER)
+  assert.equal(out.decision.action, 'BUY'); assert.equal(out.mode, 'devnet_pull_only'); assert.equal(out.txSignature, 'pullsig1')
+  assert.deepEqual(r.chain.calls.filter((c) => c === 'pull' || c === 'stash'), ['stash', 'pull'])
+  const h = await r.planner.heap(OWNER)
+  assert.equal(h.label, 'DEVNET: PULL ONLY, NO SWAP'); assert.equal(h.stackedIsSimulated, true)
+  assert.equal(h.weeksBought, 1); assert.equal(h.pulledUsdc, 5); assert.equal(h.stackedToken, 0.05); assert.equal(h.avgCostUsd, 100)
+})
+
+test('runNow over the ceiling SKIPs with the reason and pulls nothing', async () => {
+  const r = rig({ price: 130, avg: 120 }); await makePlan(r)
+  const out = await r.planner.runNow(OWNER)
+  assert.equal(out.decision.action, 'SKIP'); assert.match(out.decision.reason, /SOL was \$130\.00, your ceiling \$120\.00/)
+  assert.equal(r.chain.calls.includes('pull'), false)
+  assert.equal((await r.planner.heap(OWNER)).weeksSkipped, 1)
+})
+
+test('a plan ceiling beats the 30-day average', async () => {
+  const r = rig({ price: 100, avg: 120 }); await makePlan(r, { ceilingUsd: 90 })
+  assert.equal((await r.planner.runNow(OWNER)).decision.code, 'over_ceiling')
+})
+
+test('second run in the same week: the program refuses, recorded as SKIP week_already_pulled, nothing else moves', async () => {
+  const r = rig(); await makePlan(r); await r.planner.runNow(OWNER)
+  r.chain.setPull({ ok: false, code: 'week_already_pulled', detail: 'Custom 400' })
+  const out = await r.planner.runNow(OWNER)
+  assert.equal(out.decision.code, 'week_already_pulled'); assert.equal(out.txSignature, null)
+  const h = await r.planner.heap(OWNER); assert.equal(h.weeksBought, 1); assert.equal(h.weeksSkipped, 1)
+})
+
+test('mainnet BUY never pulls: the swap leg is not built, so it records SKIP swap_not_built', async () => {
+  const r = rig({ network: 'mainnet', price: 100, avg: 120 }); await makePlan(r)
+  const out = await r.planner.runNow(OWNER)
+  assert.equal(out.decision.code, 'swap_not_built'); assert.equal(r.chain.calls.includes('pull'), false)
+})
+
+test('revoke: tx built, then closed only once the delegation is really gone', async () => {
+  const r = rig(); await makePlan(r)
+  assert.equal((await r.planner.revokeTx(OWNER)).transactionBase64, 'BBBB')
+  await assert.rejects(r.planner.confirmRevoked(OWNER), /still on chain/)
+  r.chain.setOnChain(false)
+  assert.deepEqual(await r.planner.confirmRevoked(OWNER), { revoked: true, delegate: null })
+  await assert.rejects(r.planner.runNow(OWNER), /no active plan/)
+})
+
+test('HTTP: plan routes, 404 without a plan, 429 on rapid run-now, history is per wallet', async () => {
+  const r = rig(); const srv = createApp(r.cfg, r.cg, r.store, undefined, r.planner).listen(0, '127.0.0.1')
+  await new Promise((x) => srv.once('listening', x)); const base = `http://127.0.0.1:${(srv.address() as AddressInfo).port}`
+  const post = (p: string, b: unknown) => fetch(base + p, { method: 'POST', body: JSON.stringify(b) })
+  try {
+    assert.equal((await fetch(`${base}/api/plan?owner=${OWNER}`)).status, 404)
+    const g = (await (await post('/api/plan/grant-tx', body())).json()) as { nonce: string; delegationPda: string; expiryTs: number }
+    assert.equal((await post('/api/plan/register', { ...body(), nonce: g.nonce, delegationPda: g.delegationPda, expiryTs: g.expiryTs })).status, 200)
+    assert.equal((await post('/api/plan/grant-tx', body({ weeklyUsdc: 99 }))).status, 400)
+    const run = await post('/api/plan/run-now', { owner: OWNER }); assert.equal(run.status, 200)
+    assert.equal(((await run.json()) as { decision: { action: string } }).decision.action, 'BUY')
+    assert.equal((await post('/api/plan/run-now', { owner: OWNER })).status, 429)
+    const hist = (await (await fetch(`${base}/api/history?owner=${OWNER}`)).json()) as { decisions: unknown[] }
+    assert.equal(hist.decisions.length, 1)
+    const none = (await (await fetch(`${base}/api/history?owner=11111111111111111111111111111112`)).json()) as { decisions: unknown[] }
+    assert.equal(none.decisions.length, 0)
+    const heap = (await (await fetch(`${base}/api/heap?owner=${OWNER}`)).json()) as { attribution: { text: string }; weeksBought: number }
+    assert.deepEqual([heap.attribution.text, heap.weeksBought], ['Data by CoinGecko', 1])
+  } finally { srv.close() }
+})
+
+test('runDue: a fresh plan waits its week; after 7 days it runs once; a second call in the same hour does nothing; ended plans are left', async () => {
+  const r = rig(); const planner = r.planner
+  const g = await planner.grantTx(body()); await planner.registerPlan({ ...body(), nonce: g.nonce, delegationPda: g.delegationPda, expiryTs: g.expiryTs })
+  assert.deepEqual(await planner.runDue(), []) // just made
+  clock.t += 7 * 86_400_000
+  const ran = await planner.runDue(); assert.equal(ran.length, 1); assert.equal(ran[0]!.action, 'BUY')
+  assert.deepEqual(await planner.runDue(), []) // already ran this week
+  clock.t += 6 * 86_400_000
+  assert.deepEqual(await planner.runDue(), []) // 6 days after the last run
+  clock.t += 20 * 86_400_000 // 33 days in: past the 4-week end
+  assert.deepEqual(await planner.runDue(), [])
+})

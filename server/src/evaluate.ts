@@ -5,8 +5,9 @@ import { decide, type Decision } from './decide.js'
 import type { Config } from './config.js'
 import type { Store } from './db.js'
 
-export interface EvalRequest { token: TokenSymbol; weeklyUsdc: number; ceilingUsd?: number }
+export interface EvalRequest { token: TokenSymbol; weeklyUsdc: number; ceilingUsd?: number; owner?: string; planId?: number }
 export interface EvalResult {
+  decisionId: number
   decision: Decision
   priceUsd: number | null
   ceilingUsd: number | null
@@ -43,9 +44,10 @@ export async function evaluate(req: EvalRequest, cg: CoingeckoClient, cfg: Confi
     poolLiquidityUsd: poolLiq,
     maxImpactPct: cfg.maxImpactPct,
   })
-  store.addDecision({
+  const decisionId = store.addDecision({
+    owner: req.owner, planId: req.planId,
     ts: nowMs, token: req.token, action: decision.action, code: decision.code, reason: decision.reason,
     priceUsd: price?.priceUsd ?? null, ceilingUsd: ceiling ?? 0, weeklyUsdc: req.weeklyUsdc,
   })
-  return { decision, priceUsd: price?.priceUsd ?? null, ceilingUsd: ceiling ?? null, ceilingSource: source, attribution: ATTRIBUTION }
+  return { decisionId, decision, priceUsd: price?.priceUsd ?? null, ceilingUsd: ceiling ?? null, ceilingSource: source, attribution: ATTRIBUTION }
 }

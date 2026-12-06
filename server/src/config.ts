@@ -19,6 +19,8 @@ export interface Config {
   tusdMint: string | undefined
   /** JSON array of 64 secret-key bytes: the tUSD mint authority. Lives in server/.env only, never logged. */
   faucetKeypair: string | undefined
+  /** delegatee that pulls the weekly amount; falls back to FAUCET_KEYPAIR on devnet. .env only. */
+  executorKeypair: string | undefined
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -34,8 +36,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     maxPriceAgeMs: 10 * 60_000,
     maxImpactPct: 1,
     network: network === 'mainnet' ? 'mainnet' : 'devnet',
-    rpcUrl: env.SOLANA_RPC_URL ?? 'https://api.devnet.solana.com',
+    rpcUrl: env.SOLANA_RPC_URL ?? (network === 'mainnet' ? 'https://api.mainnet-beta.solana.com' : 'https://api.devnet.solana.com'),
     tusdMint: env.TUSD_MINT || undefined,
     faucetKeypair: env.FAUCET_KEYPAIR || undefined,
+    executorKeypair: env.EXECUTOR_KEYPAIR || undefined,
   }
 }

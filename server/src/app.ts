@@ -5,6 +5,7 @@ import type { Config } from './config.js'
 import type { Store } from './db.js'
 import { evaluate } from './evaluate.js'
 import { TUSD, type Faucet } from './faucet.js'
+import { HttpError, type Planner } from './planner.js'
 
 export const MAINNET_USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
 
@@ -24,7 +25,8 @@ async function readBody(req: IncomingMessage): Promise<unknown> {
 }
 const isToken = (t: unknown): t is TokenSymbol => typeof t === 'string' && Object.hasOwn(TOKENS, t)
 
-export function createApp(cfg: Config, cg: CoingeckoClient, store: Store, faucet?: Faucet): Server {
+export function createApp(cfg: Config, cg: CoingeckoClient, store: Store, faucet?: Faucet, planner?: Planner | null): Server {
+  const lastRun = new Map<string, number>()
   return createServer(async (req, res) => {
     try {
       const url = new URL(req.url ?? '/', 'http://x')
@@ -73,10 +75,33 @@ export function createApp(cfg: Config, cg: CoingeckoClient, store: Store, faucet
         const status = r.code === 'bad_wallet' ? 400 : r.code === 'disabled' ? 404 : r.code === 'send_failed' ? 502 : 429
         return json(res, status, r)
       }
-      if (req.method === 'GET' && url.pathname === '/api/history') return json(res, 200, { decisions: store.decisions(), attribution: ATTRIBUTION })
+      if (url.pathname.startsWith('/api/plan') || url.pathname === '/api/heap') {
+        if (!planner) return json(res, 503, { error: 'plans are off: set EXECUTOR_KEYPAIR (or FAUCET_KEYPAIR) and TUSD_MINT' })
+        const owner = url.searchParams.get('owner')
+        if (req.method === 'GET' && url.pathname === '/api/plan') return json(res, 200, await planner.plan(owner))
+        if (req.method === 'GET' && url.pathname === '/api/heap') return json(res, 200, { ...(await planner.heap(owner)), attribution: ATTRIBUTION })
+        if (req.method === 'POST') {
+          const b = (await readBody(req)) as Record<string, unknown>
+          if (url.pathname === '/api/plan/grant-tx') return json(res, 200, await planner.grantTx(b))
+          if (url.pathname === '/api/plan/register') return json(res, 200, await planner.registerPlan(b))
+          if (url.pathname === '/api/plan/revoke-tx') return json(res, 200, await planner.revokeTx(b.owner))
+          if (url.pathname === '/api/plan/revoked') return json(res, 200, await planner.confirmRevoked(b.owner))
+          if (url.pathname === '/api/plan/run-now') {
+            const key = String(b.owner)
+            const now = Date.now()
+            if (now - (lastRun.get(key) ?? 0) < 10_000) return json(res, 429, { error: 'one run every 10 seconds per wallet' })
+            lastRun.set(key, now)
+            const r = await planner.runNow(b.owner)
+            return json(res, 200, r)
+          }
+        }
+        return json(res, 404, { error: 'not found' })
+      }
+      if (req.method === 'GET' && url.pathname === '/api/history') return json(res, 200, { decisions: store.decisions(50, url.searchParams.get('owner') ?? undefined), attribution: ATTRIBUTION })
       if (req.method === 'GET' && url.pathname === '/api/calls') return json(res, 200, { calls: store.calls() })
       return json(res, 404, { error: 'not found' })
     } catch (e) {
+      if (e instanceof HttpError) return json(res, e.status, { error: e.message })
       return json(res, 400, { error: e instanceof SyntaxError ? 'bad json' : 'bad request' })
     }
   })
