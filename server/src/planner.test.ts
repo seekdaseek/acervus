@@ -154,15 +154,30 @@ test('HTTP: plan routes, 404 without a plan, 429 on rapid run-now, history is pe
   } finally { srv.close() }
 })
 
-test('runDue: a fresh plan waits its week; after 7 days it runs once; a second call in the same hour does nothing; ended plans are left', async () => {
+test('runDue: aligned to the program period: waits for period 1, runs once per period, retries only failed pulls, leaves ended plans', async () => {
   const r = rig(); const planner = r.planner
   const g = await planner.grantTx(body()); await planner.registerPlan({ ...body(), nonce: g.nonce, delegationPda: g.delegationPda, expiryTs: g.expiryTs })
-  assert.deepEqual(await planner.runDue(), []) // just made
-  clock.t += 7 * 86_400_000
-  const ran = await planner.runDue(); assert.equal(ran.length, 1); assert.equal(ran[0]!.action, 'BUY')
-  assert.deepEqual(await planner.runDue(), []) // already ran this week
-  clock.t += 6 * 86_400_000
-  assert.deepEqual(await planner.runDue(), []) // 6 days after the last run
-  clock.t += 20 * 86_400_000 // 33 days in: past the 4-week end
+  assert.deepEqual(await planner.runDue(), []) // just made: period 0
+  clock.t += 7 * 86_400_000 - 60_000 // one minute before period 1 starts (plus our 2-minute margin)
   assert.deepEqual(await planner.runDue(), [])
+  clock.t += 5 * 60_000 // 7 days + 4 minutes
+  const ran = await planner.runDue(); assert.equal(ran.length, 1); assert.equal(ran[0]!.action, 'BUY')
+  assert.deepEqual(await planner.runDue(), []) // already decided this period
+  clock.t += 6 * 86_400_000
+  assert.deepEqual(await planner.runDue(), []) // still the same period
+  clock.t += 20 * 86_400_000 // 33 days in: past the 4-period end
+  assert.deepEqual(await planner.runDue(), [])
+})
+
+test('runDue: a failed pull is retried next call, at most 3 times in a period; a refusal is not retried', async () => {
+  const r = rig(); const planner = r.planner
+  const g = await planner.grantTx(body()); await planner.registerPlan({ ...body(), nonce: g.nonce, delegationPda: g.delegationPda, expiryTs: g.expiryTs })
+  clock.t += 7 * 86_400_000 + 300_000
+  r.chain.setPull({ ok: false, code: 'pull_failed', detail: 'rpc down' })
+  for (let n = 0; n < 3; n++) assert.equal((await planner.runDue()).length, 1)
+  assert.deepEqual(await planner.runDue(), []) // 3 tries used
+  clock.t += 7 * 86_400_000
+  r.chain.setPull({ ok: false, code: 'week_already_pulled', detail: 'Custom 400' })
+  assert.equal((await planner.runDue()).length, 1)
+  assert.deepEqual(await planner.runDue(), []) // a refusal counts as the period's decision
 })

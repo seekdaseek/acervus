@@ -139,16 +139,24 @@ export class Planner {
   }
 
   /**
-   * The weekly job: every active plan that has not had a decision in the last 7 days (less a one-hour grace) gets one run,
-   * until its end date. A plan that is not due is left alone, so calling this every hour is safe and a restart cannot double-run.
+   * The scheduler. The program's period starts when the grant lands, so a run is due once per program period:
+   * from the grant time, period 1, 2, ... until the end date. A plan with a decision in the current period is left alone
+   * (calling this every few minutes is safe and a restart cannot double-run). A pull that failed (not a refusal) is retried on
+   * the next call, at most 3 times a period. Runs start 2 minutes after the boundary so the chain's period has really turned.
    */
   async runDue(): Promise<Array<{ owner: string; action: string; code: string }>> {
     const out: Array<{ owner: string; action: string; code: string }> = []
-    const nowMs = this.now()
+    const nowS = Math.floor(this.now() / 1000)
+    const periodS = this.cfg.periodS
     for (const p of this.store.activePlans()) {
-      if (p.expiryTs && nowMs / 1000 > p.expiryTs) continue
-      const last = this.store.lastDecisionTs(p.id) ?? p.createdAt
-      if (nowMs - last < this.cfg.periodS * 1000 - Math.min(3_600_000, this.cfg.periodS * 100)) continue
+      if (p.expiryTs && nowS > p.expiryTs) continue
+      const start = (p.expiryTs ? p.expiryTs - p.weeks * periodS : Math.floor(p.createdAt / 1000)) + 120
+      const idx = Math.floor((nowS - start) / periodS)
+      if (idx < 1) continue // period 0 is the grant's own; the user can run it by hand
+      const from = (start + idx * periodS) * 1000
+      const rows = (this.store.decisions(500, p.owner) as Array<{ plan_id: number | null; ts: number; code: string }>).filter((r) => r.plan_id === p.id && r.ts >= from)
+      const failed = rows.filter((r) => r.code === 'pull_failed').length
+      if (rows.length - failed > 0 || failed >= 3) continue
       try {
         const r = await this.runNow(p.owner)
         out.push({ owner: p.owner, action: r.decision.action, code: r.decision.code })
