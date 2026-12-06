@@ -34,7 +34,7 @@ export function createApp(cfg: Config, cg: CoingeckoClient, store: Store, faucet
         const devnetMode = cfg.network === 'devnet'
         return json(res, 200, {
           ok: true, plan: cfg.cgPlan, keyConfigured: Boolean(cfg.cgApiKey), maxWeeklyUsdc: cfg.maxWeeklyUsdc, attribution: ATTRIBUTION,
-          network: cfg.network,
+          network: cfg.network, periodS: cfg.periodS,
           // the stable token the plan is paid in: real USDC on mainnet, our own test token on devnet (never called USDC there)
           stable: devnetMode
             ? { symbol: TUSD.symbol, name: TUSD.name, label: TUSD.label, decimals: TUSD.decimals, mint: cfg.tusdMint ?? null }

@@ -5,14 +5,14 @@ import { createApp } from './app.js'
 import { CoingeckoClient } from './coingecko.js'
 import { loadConfig } from './config.js'
 import { Store } from './db.js'
-import { Planner, WEEK_S, type PlanChain, type PullResult } from './planner.js'
+import { Planner, WEEK_S, type PlanChain, type PullResult, type SwapResult } from './planner.js'
 
 const OWNER = 'ASCQRp616JVQKMpynYfcPVdKPext719WUf7CuFcnnatX'
 const MINT = '11111111111111111111111111111112'
 const NOW = 1_800_000_000_000
 
 const clock = { t: NOW }
-function rig(opts: { network?: 'devnet' | 'mainnet'; price?: number; avg?: number; onChain?: boolean; pull?: PullResult } = {}) {
+function rig(opts: { network?: 'devnet' | 'mainnet'; price?: number; avg?: number; onChain?: boolean; pull?: PullResult; swap?: SwapResult } = {}) {
   const cfg = loadConfig({ COINGECKO_API_KEY: 'K', ACERVUS_NETWORK: opts.network ?? 'devnet' })
   const store = new Store(':memory:')
   const price = opts.price ?? 100, avg = opts.avg ?? 120
@@ -26,9 +26,11 @@ function rig(opts: { network?: 'devnet' | 'mainnet'; price?: number; avg?: numbe
   const calls: string[] = []
   let onChain = opts.onChain ?? true
   let pullResult: PullResult = opts.pull ?? { ok: true, signature: 'pullsig1' }
-  const chain: PlanChain & { setOnChain(v: boolean): void; setPull(p: PullResult): void; calls: string[] } = {
+  let swapResult: SwapResult = opts.swap ?? { ok: true, signature: 'swapsig1', outBase: 80_000_000n, impliedPriceUsd: 62.5 }
+  const chain: PlanChain & { setOnChain(v: boolean): void; setPull(p: PullResult): void; setSwap(s: SwapResult): void; calls: string[] } = {
     calls,
-    setOnChain: (v) => { onChain = v }, setPull: (p) => { pullResult = p },
+    setOnChain: (v) => { onChain = v }, setPull: (p) => { pullResult = p }, setSwap: (x) => { swapResult = x },
+    async swapBuy() { calls.push('swap'); return swapResult },
     async buildGrant(t) { calls.push(`grant ${t.weeklyBase} ${t.expiryTs}`); return { transactionBase64: 'AAAA', delegationPda: 'PDA1', allowance: t.weeklyBase * 4n } },
     async delegationsFor() { return onChain ? ['PDA1'] : [] },
     async delegatedAmount() { return { delegate: onChain ? 'AUTH' : null, delegatedAmount: onChain ? '20000000' : '0' } },
@@ -99,10 +101,27 @@ test('second run in the same week: the program refuses, recorded as SKIP week_al
   const h = await r.planner.heap(OWNER); assert.equal(h.weeksBought, 1); assert.equal(h.weeksSkipped, 1)
 })
 
-test('mainnet BUY never pulls: the swap leg is not built, so it records SKIP swap_not_built', async () => {
+test('mainnet BUY on SOL: one pull+swap transaction, recorded as mainnet_swap with its signature', async () => {
   const r = rig({ network: 'mainnet', price: 100, avg: 120 }); await makePlan(r)
   const out = await r.planner.runNow(OWNER)
-  assert.equal(out.decision.code, 'swap_not_built'); assert.equal(r.chain.calls.includes('pull'), false)
+  assert.equal(out.decision.action, 'BUY'); assert.equal(out.mode, 'mainnet_swap'); assert.equal(out.txSignature, 'swapsig1')
+  assert.deepEqual(r.chain.calls.filter((c) => c === 'pull' || c === 'stash' || c === 'swap'), ['swap'])
+})
+
+test('mainnet: every refusal on the swap leg is a SKIP with its own code and the reason, nothing sent', async () => {
+  for (const code of ['swap_quote_failed', 'swap_quote_mismatch', 'swap_impact_too_high', 'swap_price_off', 'swap_unexpected_program', 'swap_sim_failed', 'swap_sim_mismatch', 'week_already_pulled', 'pull_failed']) {
+    const r = rig({ network: 'mainnet', price: 100, avg: 120, swap: { ok: false, code, detail: 'because' } }); await makePlan(r)
+    const out = await r.planner.runNow(OWNER)
+    assert.equal(out.decision.action, 'SKIP', code); assert.equal(out.decision.code, code); assert.equal(out.txSignature, null); assert.equal(out.mode, null)
+    const h = await r.planner.heap(OWNER); assert.equal(h.weeksBought, 0, code)
+  }
+})
+
+test('mainnet: an SKR plan is never bought (not built): SKIP swap_not_built and the swap leg is not even called', async () => {
+  const r = rig({ network: 'mainnet', price: 100, avg: 120 }); await makePlan(r, { token: 'SKR' })
+  // SKR has no CoinGecko simple-price id; the decision may itself be a SKIP, in which case nothing is called either way
+  const out = await r.planner.runNow(OWNER)
+  assert.notEqual(out.decision.action, 'BUY'); assert.equal(r.chain.calls.includes('swap'), false)
 })
 
 test('revoke: tx built, then closed only once the delegation is really gone', async () => {

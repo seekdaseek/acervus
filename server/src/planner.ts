@@ -9,6 +9,7 @@ import type { Config } from './config.js'
 import type { PlanRow, Store } from './db.js'
 import { evaluate } from './evaluate.js'
 import { buildGrantTx, buildRevokeTx, listDelegations, pullInstruction, readAta, userAtaOf, ERR } from './chain/mandate-chain.js'
+import { buildSwapBuy, SwapRefused, WSOL, type Fetch } from './chain/swap.js'
 import { latestBlockhash, sendWire, signOnly, simulateWire, waitFor, type Rpc } from './chain/tx.js'
 
 export const WEEK_S = 604_800n
@@ -35,7 +36,10 @@ export interface PlanChain {
   ensureStash(owner: string, mint: string, existing: string | null): Promise<string>
   pull(p: { owner: string; mint: string; delegationPda: string; stash: string; amountBase: bigint }): Promise<PullResult>
   buildRevoke(owner: string, delegationPda: string, mint: string): Promise<{ transactionBase64: string; revokesAuthority: boolean }>
+  /** mainnet: pull the weekly USDC and swap it in ONE transaction, the output landing in the owner's own account */
+  swapBuy(p: { owner: string; mint: string; delegationPda: string; amountBase: bigint; cgPriceUsd: number; maxImpactPct: number }): Promise<SwapResult>
 }
+export type SwapResult = { ok: true; signature: string; outBase: bigint; impliedPriceUsd: number } | { ok: false; code: string; detail: string }
 
 export class Planner {
   constructor(
@@ -62,7 +66,7 @@ export class Planner {
     const p = this.checkPlan(body)
     const weeklyBase = BigInt(Math.round(p.weeklyUsdc * 1e6))
     const nonce = BigInt(this.now())
-    const expiryTs = BigInt(Math.floor(this.now() / 1000)) + BigInt(p.weeks) * WEEK_S
+    const expiryTs = BigInt(Math.floor(this.now() / 1000)) + BigInt(p.weeks) * BigInt(this.cfg.periodS)
     let g
     try { g = await this.chain.buildGrant({ owner: p.owner, mint: this.mint, nonce, weeklyBase, expiryTs }) }
     catch (e) { throw new HttpError(409, e instanceof Error ? e.message : 'could not build the grant') }
@@ -101,10 +105,26 @@ export class Planner {
     const ev = await evaluate({ token: plan.token as TokenSymbol, weeklyUsdc: plan.weeklyUsdc, ceilingUsd: plan.ceilingUsd ?? undefined, owner: plan.owner, planId: plan.id }, this.cg, this.cfg, this.store, this.now())
     if (ev.decision.action !== 'BUY') return { ...ev, mode: null as string | null, txSignature: null as string | null }
     if (this.cfg.network === 'mainnet') {
-      // The Jupiter swap leg is not built in this version. Never pull without buying, so record a SKIP with the real reason.
-      const reason = 'mainnet swap leg not built in this version; nothing was pulled'
-      this.store.updateDecision(ev.decisionId, { action: 'SKIP', code: 'swap_not_built', reason })
-      return { ...ev, decision: { action: 'SKIP' as const, code: 'swap_not_built' as const, reason }, mode: null, txSignature: null }
+      const skip = (code: string, reason: string) => {
+        this.store.updateDecision(ev.decisionId, { action: 'SKIP', code, reason })
+        return { ...ev, decision: { action: 'SKIP' as const, code: code as never, reason }, mode: null, txSignature: null }
+      }
+      // SKR is not routed on mainnet in this version; never pull without buying, so say so.
+      if (plan.token !== 'SOL') return skip('swap_not_built', `mainnet buys of ${plan.token} are not built in this version; nothing was pulled`)
+      if (ev.priceUsd === null) return skip('no_price', 'no fresh price; nothing was pulled')
+      let r: SwapResult
+      try { r = await this.chain.swapBuy({ owner: plan.owner, mint: plan.mint, delegationPda: plan.delegationPda, amountBase: BigInt(Math.round(plan.weeklyUsdc * 1e6)), cgPriceUsd: ev.priceUsd, maxImpactPct: this.cfg.maxImpactPct }) }
+      catch (e) {
+        const detail = e instanceof Error ? e.message : 'swap failed'
+        // the program's AmountExceedsPeriodLimit (400) inside the simulation = this period was already pulled
+        r = { ok: false, code: /"Custom":400\b/.test(detail) ? 'week_already_pulled' : e instanceof SwapRefused ? e.code : 'pull_failed', detail }
+      }
+      if (r.ok) {
+        this.store.updateDecision(ev.decisionId, { txSignature: r.signature, mode: 'mainnet_swap' })
+        return { ...ev, mode: 'mainnet_swap', txSignature: r.signature }
+      }
+      const reason = r.code === 'week_already_pulled' ? 'already pulled this week: the program allows one weekly amount per period' : `the buy was refused before anything moved (${r.detail})`
+      return skip(r.code, reason)
     }
     const stash = await this.chain.ensureStash(plan.owner, plan.mint, plan.stash)
     if (stash !== plan.stash) this.store.setStash(plan.id, stash)
@@ -128,7 +148,7 @@ export class Planner {
     for (const p of this.store.activePlans()) {
       if (p.expiryTs && nowMs / 1000 > p.expiryTs) continue
       const last = this.store.lastDecisionTs(p.id) ?? p.createdAt
-      if (nowMs - last < Number(WEEK_S) * 1000 - 3_600_000) continue
+      if (nowMs - last < this.cfg.periodS * 1000 - Math.min(3_600_000, this.cfg.periodS * 100)) continue
       try {
         const r = await this.runNow(p.owner)
         out.push({ owner: p.owner, action: r.decision.action, code: r.decision.code })
@@ -160,7 +180,7 @@ export class Planner {
   private nextRunTs(p: PlanRow): number | null {
     // one run per week from the day the plan was made, until it ends
     const start = Math.floor(p.createdAt / 1000)
-    const wk = Number(WEEK_S)
+    const wk = this.cfg.periodS
     const n = Math.max(1, Math.ceil((Math.floor(this.now() / 1000) - start) / wk))
     const t = start + n * wk
     return t <= p.expiryTs || p.expiryTs === 0 ? t : null
@@ -190,10 +210,10 @@ export class HttpError extends Error { constructor(public status: number, msg: s
 
 /** The real chain: Solana Subscriptions program through the copied chain layer. */
 export class SolanaPlanChain implements PlanChain {
-  constructor(private rpc: Rpc, private delegatee: KeyPairSigner) {}
+  constructor(private rpc: Rpc, private delegatee: KeyPairSigner, private periodS: number = Number(WEEK_S), private fetcher: Fetch = fetch as unknown as Fetch) {}
 
   async buildGrant(t: { owner: string; mint: string; nonce: bigint; weeklyBase: bigint; expiryTs: bigint }) {
-    const g = await buildGrantTx(this.rpc, { owner: t.owner as Address, mint: t.mint as Address, delegatee: this.delegatee.address, nonce: t.nonce, amountPerPeriod: t.weeklyBase, periodLengthS: WEEK_S, startTs: 0n, expiryTs: t.expiryTs })
+    const g = await buildGrantTx(this.rpc, { owner: t.owner as Address, mint: t.mint as Address, delegatee: this.delegatee.address, nonce: t.nonce, amountPerPeriod: t.weeklyBase, periodLengthS: BigInt(this.periodS), startTs: 0n, expiryTs: t.expiryTs })
     return { transactionBase64: g.transactionBase64, delegationPda: g.delegationPda as string, allowance: g.allowance }
   }
   async delegationsFor(owner: string, mint: string) {
@@ -231,6 +251,16 @@ export class SolanaPlanChain implements PlanChain {
     const landed = await waitFor(this.rpc, signed.signature, signed.lastValidBlockHeight)
     return landed.err ? { ok: false, code: 'pull_failed', detail: landed.err } : { ok: true, signature: landed.signature }
   }
+  async swapBuy(p: { owner: string; mint: string; delegationPda: string; amountBase: bigint; cgPriceUsd: number; maxImpactPct: number }): Promise<SwapResult> {
+    const b = await buildSwapBuy({
+      rpc: this.rpc, fetch: this.fetcher, payer: this.delegatee, owner: p.owner, outMint: WSOL, outDecimals: 9, amountBase: p.amountBase,
+      cgPriceUsd: p.cgPriceUsd, maxImpactPct: p.maxImpactPct, findAta: userAtaOf,
+      pullInto: async (execAta) => pullInstruction({ delegatee: this.delegatee, delegationPda: p.delegationPda as Address, delegator: p.owner as Address, delegatorAta: await userAtaOf(p.owner as Address, p.mint as Address), receiverAta: execAta, mint: p.mint as Address, amount: p.amountBase }),
+    })
+    await sendWire(this.rpc, b.signed.wire)
+    const landed = await waitFor(this.rpc, b.signed.signature, b.signed.lastValidBlockHeight)
+    return landed.err ? { ok: false, code: 'pull_failed', detail: landed.err } : { ok: true, signature: landed.signature, outBase: b.outBase, impliedPriceUsd: b.impliedPriceUsd }
+  }
   async buildRevoke(owner: string, delegationPda: string, mint: string) {
     return buildRevokeTx(this.rpc, owner as Address, delegationPda as Address, mint as Address)
   }
@@ -241,5 +271,5 @@ export async function buildPlanner(cfg: Config, cg: CoingeckoClient, store: Stor
   const secret = cfg.executorKeypair ?? cfg.faucetKeypair
   if (!secret || !stableMint) return null
   const delegatee = await createKeyPairSignerFromBytes(Uint8Array.from(JSON.parse(secret) as number[]))
-  return new Planner(cfg, cg, store, new SolanaPlanChain(rpc, delegatee), stableMint)
+  return new Planner(cfg, cg, store, new SolanaPlanChain(rpc, delegatee, cfg.periodS), stableMint)
 }

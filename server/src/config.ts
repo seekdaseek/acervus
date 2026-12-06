@@ -14,6 +14,8 @@ export interface Config {
   /** SKR is refused when the weekly amount moves the pool by more than this (percent) */
   maxImpactPct: number
   network: 'devnet' | 'mainnet'
+  /** plan period in seconds: a week on mainnet always; devnet may shorten it (ACERVUS_PERIOD_S) so a live plan shows many runs. The program floor is 1 s. */
+  periodS: number
   /** RPC for the faucet's chain calls (devnet only) */
   rpcUrl: string
   /** 'acervus test dollar' (tUSD) mint on devnet; public address, safe in env */
@@ -38,9 +40,18 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     maxPriceAgeMs: 10 * 60_000,
     maxImpactPct: 1,
     network: network === 'mainnet' ? 'mainnet' : 'devnet',
+    periodS: network === 'mainnet' ? 604_800 : periodOf(env.ACERVUS_PERIOD_S),
     rpcUrl: env.SOLANA_RPC_URL ?? (network === 'mainnet' ? 'https://api.mainnet-beta.solana.com' : 'https://api.devnet.solana.com'),
     tusdMint: env.TUSD_MINT || undefined,
     faucetKeypair: env.FAUCET_KEYPAIR || undefined,
     executorKeypair: env.EXECUTOR_KEYPAIR || undefined,
   }
+}
+
+function periodOf(raw: string | undefined): number {
+  if (!raw) return 604_800
+  const n = Number(raw)
+  // 300 s floor of ours: the program allows 1 s, but its period resets lazily on each pull, so a period this short proves no cap
+  if (!Number.isInteger(n) || n < 300 || n > 604_800) throw new Error('ACERVUS_PERIOD_S must be a whole number from 300 to 604800')
+  return n
 }
