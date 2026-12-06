@@ -52,3 +52,10 @@
 - `solana program show De1eg... --url devnet`: deployed, ProgramData HaYb5J9e..., Authority FC2HWzdiw8..., slot 506642674, 133280 bytes. Mainnet: authority DXtFpbPj..., slot 438440823, 133856 bytes. The two binaries DIFFER (sha256 2675ad1d... devnet vs af3cefa5... mainnet), different authority. Behavior on the 14 tests identical.
 - FINDING vs brief: nuntius main (d321ea7) follows init with an SPL approveChecked that lowers the allowance to the lifetime total of all live delegations (tested: delegatedAmount '300', not u64::MAX; token program itself refuses beyond it, SPL error 1). The brief's "u64::MAX" sentence is true only of init alone; acervus's grant screen should say the cap is enforced by BOTH the program record and the token allowance.
 - Devnet USDC mint 4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU checked: SPL Token, 6 decimals, mint authority GrNg1XM2... (Circle) so we cannot mint it; judges need Circle faucet USDC or a self-made devnet mint (decision owed).
+
+## 2026-12-06 Seeker sign: mainnet-chain hypothesis test
+- Method: no rebuild. In the app's own Settings > Cluster set Mainnet RPC URL to https://api.mainnet-beta.solana.com and selected Mainnet (app setting, no wallet/Seed Vault setting touched). Fresh authorize sent chain "solana:mainnet" (stored-token authorize failed with "authorization request failed", then fresh authorize succeeded after account pick DAPP/natX, auth record 808). Then Tools > Wallet actions > Sign Message.
+- Result: FAIL, same as devnet. Seed Vault showed Verify/Approve, user approved, then SeedVaultService actionSignTransaction -> SV_CA_GLUELAYER sign_transaction returned error f57e1007, attempts_left 255 -> "actionSignTransaction result empty". Approve button stays up; app side TimeoutException id=2 (earlier run).
+- Conclusion: hypothesis REFUTED. Chain (devnet vs mainnet) does not change the result; the TA rejects in both. Evidence: docs/seeker-sign-mainnet-test-logcat.txt, docs/screens/test-m-*.png.
+- Note: the authorize result's advertised chain is not printed in logcat (the module logs only params), so not captured.
+- Next: item (iii) order a) nuntius natX, b) acervus natX, c) acervus dapp2.

@@ -1,0 +1,11 @@
+# Seeker sign test: acervus, chain solana:mainnet, Sign Message, natX (DAPP), 2026-12-06 15:28-15:30 local
+12-06 15:28:39.808 D/SolanaMobileWalletAdapterModule( 7217): startSession with config null
+12-06 15:28:42.879 D/SolanaMobileWalletAdapterModule( 7217): invoke `authorize` with params {"identity":{"uri":"acervus://acervus","name":"acervus"},"chain":"solana:mainnet","auth_token":"<redacted>"}
+12-06 15:28:42.914 D/SolanaMobileWalletAdapterModule( 7217): invoke `authorize` with params {"identity":{"uri":"acervus://acervus","name":"acervus"},"chain":"solana:mainnet"}
+12-06 15:29:47.837 D/ml0     (25796): Authorize request completed successfully; issued auth: AuthRecord{id=808, identity=IdentityRecord{id=69, name='acervus', uri=acervus://acervus, relativeIconUri=}, accounts=[AccountRecord{label=DAPP, pub
+12-06 15:29:47.863 D/SolanaMobileWalletAdapterModule( 7217): invoke `sign_messages` with params {"payloads":["SGVsbG8gU29sYW5hIQ=="],"addresses":["jC2Y1rBAjZ4iTYMWndnrYIgCjyEnQdGPkj7yMPZQV4g="]}
+12-06 15:29:49.697 D/SeedVaultService( 1946): signConfirmation: Calling into the JNI
+12-06 15:29:54.048 D/SeedVaultService( 1946): actionSignTransaction: Calling into the JNI
+12-06 15:29:54.446 E/SV_CA_GLUELAYER( 1946): Java_com_android_server_SeedVaultService_sv_1glue_1sign_1transaction: sign_transaction returned error f57e1007, attempts_left 255
+12-06 15:29:54.446 E/SeedVaultService( 1946): Could not get signed transaction from JNI/TA!
+12-06 15:29:54.447 E/SeedVault-AuthorizeActivity(18116): actionSignTransaction result empty. Something went wrong
