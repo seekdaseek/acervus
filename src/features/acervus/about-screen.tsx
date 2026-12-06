@@ -15,8 +15,8 @@ export function AboutScreen() {
   return (
     <Page>
       <Card title="What is enforced where">
-        <Body>On chain, by the Solana Subscriptions program: the weekly cap, the end date, and that only the acervus server can pull, never more than one weekly amount per period. Over-cap pulls are refused by the program (error 0x190).</Body>
-        <Body>By our server, not the chain: the price gate. Each week it reads the CoinGecko price and pulls only if the price is under your ceiling. A skip is never an on-chain event.</Body>
+        <Body>On chain, by the Solana Subscriptions program: the per-period cap, the end date, and that only the acervus server can pull, never more than one plan amount per period. Over-cap pulls are refused by the program (error 0x190).</Body>
+        <Body>By our server, not the chain: the price gate. Each run it reads the CoinGecko price and pulls only if the price is under your ceiling. A skip is never an on-chain event.</Body>
         <Body>You can revoke any time from the Heap tab. Revoking clears the permission on chain.</Body>
       </Card>
       <Card title="One thing we do not hide">
@@ -29,11 +29,11 @@ export function AboutScreen() {
       <Card title="Advanced">
         <Body muted>Server address (default {DEFAULT_API})</Body>
         <TextInput value={url} onChangeText={(s) => { setUrl(s); setSaved(false) }} autoCapitalize="none" autoCorrect={false}
-          className="rounded-xl border border-neutral-300 px-3 py-2 text-base text-neutral-900 dark:border-neutral-700 dark:text-neutral-50" />
+          className="rounded-2xl bg-black/5 px-4 py-3 text-base text-neutral-900 dark:bg-white/10 dark:text-neutral-50" />
         <Btn label={saved ? 'Saved' : 'Save server address'} variant="outline" onPress={() => { setApiBase(url === DEFAULT_API ? '' : url); setSaved(true); void qc.invalidateQueries() }} />
         <Body muted>Solana RPC for the {cluster.id} cluster (the server must run on the same network)</Body>
         <TextInput value={rpc} onChangeText={(x) => { setRpc(x); setRpcSaved(false) }} autoCapitalize="none" autoCorrect={false}
-          className="rounded-xl border border-neutral-300 px-3 py-2 text-base text-neutral-900 dark:border-neutral-700 dark:text-neutral-50" />
+          className="rounded-2xl bg-black/5 px-4 py-3 text-base text-neutral-900 dark:bg-white/10 dark:text-neutral-50" />
         <Btn label={rpcSaved ? 'Saved' : 'Save RPC address'} variant="outline" onPress={() => { updateClusterUrl(cluster.id, rpc.trim()); setRpcSaved(true) }} />
       </Card>
     </Page>

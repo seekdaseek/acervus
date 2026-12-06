@@ -4,12 +4,12 @@
   android:layout_width="match_parent"
   android:layout_height="match_parent"
   android:orientation="vertical"
-  android:padding="14dp"
+  android:padding="16dp"
   android:background="@drawable/acervus_widget_bg">
   <TextView android:id="@+id/acervus_widget_title" android:layout_width="wrap_content" android:layout_height="wrap_content"
-    android:text="acervus" android:textColor="#8FA3B8" android:textSize="12sp" />
+    android:text="ACERVUS" android:textColor="#8A97A6" android:textSize="11sp" android:letterSpacing="0.15" android:textStyle="bold" />
   <TextView android:id="@+id/acervus_widget_heap" android:layout_width="wrap_content" android:layout_height="wrap_content"
-    android:text="No plan yet" android:textColor="#FFFFFF" android:textSize="22sp" android:textStyle="bold" android:paddingTop="2dp" />
+    android:text="No plan yet" android:textColor="#E0A33A" android:textSize="24sp" android:textStyle="bold" android:paddingTop="2dp" />
   <TextView android:id="@+id/acervus_widget_avg" android:layout_width="wrap_content" android:layout_height="wrap_content"
     android:text="Open the app to start a plan" android:textColor="#C9D3DE" android:textSize="13sp" android:paddingTop="4dp" />
   <TextView android:id="@+id/acervus_widget_next" android:layout_width="wrap_content" android:layout_height="wrap_content"

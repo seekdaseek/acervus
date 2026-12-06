@@ -1,5 +1,6 @@
 {
   "expo": {
+    "version": "1.0.0",
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",

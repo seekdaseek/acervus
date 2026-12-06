@@ -3,21 +3,21 @@ import { useEffect, useState } from 'react'
 import { Pressable, Text, TextInput, View } from 'react-native'
 import { useQuery } from '@tanstack/react-query'
 import * as Linking from 'expo-linking'
-import { api, ApiError, getQuote, type GrantTx, type Plan } from './api'
+import { api, ApiError, getQuote, type GrantTx } from './api'
 import { signAndSendServerTx } from './sign-and-send'
 import { usePlanQueries, useAcervus } from './use-acervus'
 import { Attrib, Big, Body, Btn, Card, ConnectGate, Notice, Page, Row } from './ui'
-import { baseToUi, day, unitOf, usd } from './format'
+import { baseToUi, runAt, unitOf, usd } from './format'
 import { ensureNotificationPermission } from './notify'
 import { registerBackgroundCheck } from './background'
 
 const GRANT_SENTENCE = (dec: number, delegated: string | null, lifetime: string) =>
-  `One signature. The cap is enforced twice: by the subscription program's record (weekly amount, end date) and by the token allowance, which this same transaction lowers to the plan's lifetime total (${baseToUi(lifetime, dec)}).` +
+  `One signature. The cap is enforced twice: by the subscription program's record (amount per period, end date) and by the token allowance, which this same transaction lowers to the plan's lifetime total (${baseToUi(lifetime, dec)}).` +
   (delegated ? ` Read back from chain after signing: delegatedAmount = ${baseToUi(delegated, dec)}.` : '')
 
 export function PlanScreen() {
   const { wallet, client, owner, health, mismatch, cluster } = useAcervus()
-  const { plan } = usePlanQueries(owner)
+  const { plans, meta } = usePlanQueries(owner)
   const qc = useQueryClient()
   const [token, setToken] = useState<'SOL' | 'SKR'>('SOL')
   const [weekly, setWeekly] = useState('5')
@@ -64,7 +64,7 @@ export function PlanScreen() {
   })
 
   if (!owner) return <Page><ConnectGate connect={wallet.connect} /></Page>
-  const active: Plan | null | undefined = plan.data
+  const canAdd = meta ? meta.canAdd : plans.length === 0
 
   return (
     <Page>
@@ -72,16 +72,19 @@ export function PlanScreen() {
       {health.data?.network === 'devnet' ? <Notice tone="info">Devnet mode: no real money. The stable token here is “{health.data.stable.name}”, a devnet test token, never USDC. Buys are pull-only, with no swap.</Notice> : null}
       {health.isError ? <Notice tone="error">Cannot reach the acervus server. Check the server address under About.</Notice> : null}
 
-      {active ? (
-        <Card title="Your plan is active">
+      {plans.map((active, i) => (
+        <Card key={active.id} title={plans.length > 1 ? `Plan ${i + 1} is active` : 'Your plan is active'}>
           <Row k="Token" v={active.token} />
           <Row k={u.Weekly} v={`${active.weeklyUsdc} ${label}`} />
           <Row k="Ceiling" v={usd(active.ceilingUsd)} />
-          <Row k="Next run" v={active.nextRunTs ? day(active.nextRunTs) : '—'} />
-          <Row k="Ends" v={day(active.expiryTs)} />
+          <Row k="Next run" v={active.nextRunTs ? runAt(active.nextRunTs, health.data?.periodS) : '—'} />
+          <Row k="Ends" v={runAt(active.expiryTs, health.data?.periodS)} />
           <Body muted>See Heap to run {u.thisOne} now or revoke.</Body>
         </Card>
-      ) : (
+      ))}
+      {meta?.sgt ? <Notice tone="info">Seeker Genesis Token found: this wallet can run two plans at once.</Notice> : null}
+      {meta && !meta.sgt && plans.length === 1 ? <Body muted>One plan per wallet. A wallet holding a Seeker Genesis Token can run a second plan.</Body> : null}
+      {canAdd ? (
         <>
           {health.data?.faucet ? (
             <Card title="Test funds">
@@ -94,7 +97,7 @@ export function PlanScreen() {
             <View className="flex-row gap-3">
               {(['SOL', 'SKR'] as const).map((t) => (
                 <Pressable key={t} accessibilityRole="button" onPress={() => setToken(t)}
-                  className={`flex-1 items-center rounded-xl border p-3 ${token === t ? 'border-blue-500 bg-blue-50 dark:bg-blue-950' : 'border-neutral-300 dark:border-neutral-700'}`}>
+                  className={`flex-1 items-center rounded-2xl border-2 p-4 ${token === t ? 'border-[#C98A1B] bg-[#C98A1B]/15 dark:border-[#E0A33A] dark:bg-[#E0A33A]/15' : 'border-transparent bg-black/5 dark:bg-white/10'}`}>
                   <Text className="font-semibold text-neutral-900 dark:text-neutral-50">{t}</Text>
                 </Pressable>
               ))}
@@ -115,7 +118,7 @@ export function PlanScreen() {
             <Btn label="Approve once" busy={grant.isPending} disabled={!valid || mismatch} onPress={() => grant.mutate()} />
           </Card>
         </>
-      )}
+      ) : null}
 
       {readBack ? <Notice tone="info">{readBack}</Notice> : null}
       {msg ? <Notice tone={msg.tone}>{msg.text}</Notice> : null}
@@ -129,7 +132,7 @@ function Field({ label, value, onChange, placeholder }: { label: string; value: 
     <View className="gap-1">
       <Text className="text-xs text-neutral-500 dark:text-neutral-400">{label}</Text>
       <TextInput value={value} onChangeText={onChange} placeholder={placeholder} keyboardType="decimal-pad"
-        className="rounded-xl border border-neutral-300 px-3 py-2 text-base text-neutral-900 dark:border-neutral-700 dark:text-neutral-50" />
+        className="rounded-2xl bg-black/5 px-4 py-3 text-base text-neutral-900 dark:bg-white/10 dark:text-neutral-50" />
     </View>
   )
 }

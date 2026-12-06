@@ -14,6 +14,8 @@ import { latestBlockhash, sendWire, signOnly, simulateWire, waitFor, type Rpc } 
 
 export const WEEK_S = 604_800n
 export const MAX_WEEKS = 52
+export const PLANS_BASE = 1
+export const PLANS_SGT = 2
 
 export interface GrantTxResult {
   transactionBase64: string
@@ -49,7 +51,27 @@ export class Planner {
     private chain: PlanChain,
     private mint: string,
     private now: () => number = Date.now,
+    /** true when the wallet holds a Seeker Genesis Token (checked on mainnet); a failed check counts as no */
+    private sgt: (owner: string) => Promise<boolean> = async () => false,
   ) {}
+
+  /** One plan per wallet; a Seeker Genesis Token holder may run two at once. */
+  async planLimit(owner: string): Promise<{ limit: number; sgt: boolean }> {
+    let holder = false
+    try { holder = await this.sgt(owner) } catch { holder = false }
+    return { limit: holder ? PLANS_SGT : PLANS_BASE, sgt: holder }
+  }
+  async plansFor(ownerIn: unknown) {
+    if (typeof ownerIn !== 'string' || !isAddress(ownerIn)) throw new HttpError(400, 'owner must be a Solana address')
+    const { limit, sgt } = await this.planLimit(ownerIn)
+    const plans = this.store.activePlansOf(ownerIn).map((p) => ({ ...p, nextRunTs: this.nextRunTs(p) }))
+    return { plans, limit, sgt, canAdd: plans.length < limit }
+  }
+  private async checkQuota(owner: string) {
+    const have = this.store.activePlansOf(owner).filter((p) => !p.expiryTs || p.expiryTs * 1000 > this.now()).length
+    const { limit, sgt } = await this.planLimit(owner)
+    if (have >= limit) throw new HttpError(409, sgt ? `you already run ${limit} plans, the most a Seeker Genesis Token holder can` : 'one plan per wallet. A wallet holding a Seeker Genesis Token can run two')
+  }
 
   private checkPlan(b: { owner?: unknown; token?: unknown; weeklyUsdc?: unknown; ceilingUsd?: unknown; weeks?: unknown }) {
     if (typeof b.owner !== 'string' || !isAddress(b.owner)) throw new HttpError(400, 'owner must be a Solana address')
@@ -64,6 +86,7 @@ export class Planner {
 
   async grantTx(body: Record<string, unknown>): Promise<GrantTxResult> {
     const p = this.checkPlan(body)
+    await this.checkQuota(p.owner)
     const weeklyBase = BigInt(Math.round(p.weeklyUsdc * 1e6))
     const nonce = BigInt(this.now())
     const expiryTs = BigInt(Math.floor(this.now() / 1000)) + BigInt(p.weeks) * BigInt(this.cfg.periodS)
@@ -81,6 +104,8 @@ export class Planner {
     const p = this.checkPlan(body)
     if (typeof body.nonce !== 'string' || !/^\d+$/.test(body.nonce)) throw new HttpError(400, 'nonce required')
     if (typeof body.delegationPda !== 'string') throw new HttpError(400, 'delegationPda required')
+    if (this.store.activePlansOf(p.owner).some((q) => q.delegationPda === body.delegationPda)) throw new HttpError(409, 'that grant is already registered')
+    await this.checkQuota(p.owner)
     const live = await this.chain.delegationsFor(p.owner, this.mint)
     if (!live.includes(body.delegationPda)) throw new HttpError(409, 'that grant is not on chain (yet)')
     const allowance = await this.chain.delegatedAmount(p.owner, this.mint)
@@ -92,16 +117,30 @@ export class Planner {
     return { planId: id, delegatedAmountBase: allowance.delegatedAmount, delegate: allowance.delegate }
   }
 
-  planOf(owner: unknown): PlanRow {
+  /** The wallet's newest active plan, or the one named by planId (which must be this wallet's). */
+  planOf(owner: unknown, planId?: unknown): PlanRow {
     if (typeof owner !== 'string' || !isAddress(owner)) throw new HttpError(400, 'owner must be a Solana address')
+    if (planId !== undefined && planId !== null && planId !== '') {
+      const id = Number(planId)
+      const hit = Number.isInteger(id) ? this.store.activePlansOf(owner).find((q) => q.id === id) : undefined
+      if (!hit) throw new HttpError(404, 'no such active plan for this wallet')
+      return hit
+    }
     const plan = this.store.activePlan(owner)
     if (!plan) throw new HttpError(404, 'no active plan for this wallet')
     return plan
   }
 
+  /** Decisions that belong to one plan. With a single active plan, older rows without a plan id are kept (they predate plan ids). */
+  private rowsOf(plan: PlanRow) {
+    const all = this.store.decisions(500, plan.owner) as Array<{ plan_id: number | null; action: string; code: string; price_usd: number | null; weekly_usdc: number; tx_signature: string | null; mode: string | null; ts: number; reason: string; ceiling_usd: number }>
+    const solo = this.store.activePlansOf(plan.owner).length === 1
+    return all.filter((r) => r.plan_id === plan.id || (solo && r.plan_id == null))
+  }
+
   /** "Run this week now": the same decision the weekly job makes; on BUY the pull happens. */
-  async runNow(ownerIn: unknown) {
-    const plan = this.planOf(ownerIn)
+  async runNow(ownerIn: unknown, planId?: unknown) {
+    const plan = this.planOf(ownerIn, planId)
     const ev = await evaluate({ token: plan.token as TokenSymbol, weeklyUsdc: plan.weeklyUsdc, ceilingUsd: plan.ceilingUsd ?? undefined, owner: plan.owner, planId: plan.id }, this.cg, this.cfg, this.store, this.now())
     if (ev.decision.action !== 'BUY') return { ...ev, mode: null as string | null, txSignature: null as string | null }
     if (this.cfg.network === 'mainnet') {
@@ -158,21 +197,21 @@ export class Planner {
       const failed = rows.filter((r) => r.code === 'pull_failed').length
       if (rows.length - failed > 0 || failed >= 3) continue
       try {
-        const r = await this.runNow(p.owner)
+        const r = await this.runNow(p.owner, p.id)
         out.push({ owner: p.owner, action: r.decision.action, code: r.decision.code })
       } catch { out.push({ owner: p.owner, action: 'ERROR', code: 'run_failed' }) }
     }
     return out
   }
 
-  async revokeTx(ownerIn: unknown) {
-    const plan = this.planOf(ownerIn)
+  async revokeTx(ownerIn: unknown, planId?: unknown) {
+    const plan = this.planOf(ownerIn, planId)
     return { ...(await this.chain.buildRevoke(plan.owner, plan.delegationPda, plan.mint)), planId: plan.id }
   }
 
   /** After the revoke landed: confirm the delegation is gone, then close the plan. */
-  async confirmRevoked(ownerIn: unknown) {
-    const plan = this.planOf(ownerIn)
+  async confirmRevoked(ownerIn: unknown, planId?: unknown) {
+    const plan = this.planOf(ownerIn, planId)
     const live = await this.chain.delegationsFor(plan.owner, plan.mint)
     if (live.includes(plan.delegationPda)) throw new HttpError(409, 'the permission is still on chain')
     this.store.markRevoked(plan.id, this.now())
@@ -180,23 +219,24 @@ export class Planner {
     return { revoked: true, delegate: allowance.delegate }
   }
 
-  async plan(ownerIn: unknown) {
-    const p = this.planOf(ownerIn)
+  async plan(ownerIn: unknown, planId?: unknown) {
+    const p = this.planOf(ownerIn, planId)
     return { ...p, nextRunTs: this.nextRunTs(p) }
   }
 
+  /** The next scheduled run: the same boundary runDue uses (the program's period start plus the 2-minute margin), never period 0. */
   private nextRunTs(p: PlanRow): number | null {
-    // one run per week from the day the plan was made, until it ends
-    const start = Math.floor(p.createdAt / 1000)
     const wk = this.cfg.periodS
-    const n = Math.max(1, Math.ceil((Math.floor(this.now() / 1000) - start) / wk))
-    const t = start + n * wk
-    return t <= p.expiryTs || p.expiryTs === 0 ? t : null
+    const start = (p.expiryTs ? p.expiryTs - p.weeks * wk : Math.floor(p.createdAt / 1000)) + 120
+    const nowS = Math.floor(this.now() / 1000)
+    const idx = Math.max(1, Math.floor((nowS - start) / wk) + 1)
+    const t = start + idx * wk
+    return t <= p.expiryTs + 120 || p.expiryTs === 0 ? t : null
   }
 
-  async heap(ownerIn: unknown) {
-    const plan = this.planOf(ownerIn)
-    const rows = this.store.decisions(500, plan.owner) as Array<{ action: string; code: string; price_usd: number | null; weekly_usdc: number; tx_signature: string | null; mode: string | null; ts: number; reason: string; ceiling_usd: number }>
+  async heap(ownerIn: unknown, planId?: unknown) {
+    const plan = this.planOf(ownerIn, planId)
+    const rows = this.rowsOf(plan)
     const bought = rows.filter((r) => r.action === 'BUY' && r.tx_signature)
     const skipped = rows.filter((r) => r.action === 'SKIP')
     const spent = bought.reduce((a, r) => a + r.weekly_usdc, 0)
@@ -206,7 +246,7 @@ export class Planner {
     let current: number | null = null
     try { const t = TOKENS[plan.token as TokenSymbol]; current = (t.cgId ? await this.cg.spot(t.cgId) : await this.cg.onchainPrice(t.mint)).priceUsd } catch { current = null }
     return {
-      token: plan.token, weeklyUsdc: plan.weeklyUsdc, weeksBought: bought.length, weeksSkipped: skipped.length, pulledUsdc: spent,
+      planId: plan.id, token: plan.token, weeklyUsdc: plan.weeklyUsdc, weeksBought: bought.length, weeksSkipped: skipped.length, pulledUsdc: spent,
       stackedToken: notional, stackedIsSimulated: this.cfg.network === 'devnet', avgCostUsd: avgCost, currentPriceUsd: current,
       last: rows[0] ?? null, nextRunTs: this.nextRunTs(plan), network: this.cfg.network,
       label: this.cfg.network === 'devnet' ? 'DEVNET: PULL ONLY, NO SWAP' : null,
@@ -275,9 +315,9 @@ export class SolanaPlanChain implements PlanChain {
 }
 
 /** Real planner from config; null when the executor key or the stable mint is not configured. */
-export async function buildPlanner(cfg: Config, cg: CoingeckoClient, store: Store, rpc: Rpc, stableMint: string | null): Promise<Planner | null> {
+export async function buildPlanner(cfg: Config, cg: CoingeckoClient, store: Store, rpc: Rpc, stableMint: string | null, sgt?: (owner: string) => Promise<boolean>): Promise<Planner | null> {
   const secret = cfg.executorKeypair ?? cfg.faucetKeypair
   if (!secret || !stableMint) return null
   const delegatee = await createKeyPairSignerFromBytes(Uint8Array.from(JSON.parse(secret) as number[]))
-  return new Planner(cfg, cg, store, new SolanaPlanChain(rpc, delegatee, cfg.periodS), stableMint)
+  return new Planner(cfg, cg, store, new SolanaPlanChain(rpc, delegatee, cfg.periodS), stableMint, Date.now, sgt)
 }

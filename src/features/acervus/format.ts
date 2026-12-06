@@ -25,3 +25,7 @@ export function unitOf(periodS?: number) {
     ? { one: 'week', many: 'weeks', Weekly: 'Weekly', Weeks: 'Weeks', thisOne: 'this week', every: 'Each week', max: 52 }
     : { one: 'period', many: 'periods', Weekly: `Per ${hours}-hour period`, Weeks: 'Periods', thisOne: 'this period', every: `Every ${hours} hours`, max: 52 }
 }
+
+/** Next-run text: a date for week-long periods, date and clock time when the period is shorter than a day. */
+export const runAt = (tsSec: number, periodS?: number) =>
+  periodS && periodS < 86_400 ? when(tsSec * 1000) : day(tsSec)

@@ -43,7 +43,7 @@ Code: `server/src/chain/swap.ts`; failure paths (wrong pair, amount, slippage, p
 
 ## 5. Tests
 
-`cd server && npm ci && npm test`: 88 tests, 84 pass, 0 fail, 4 skipped (they need a local validator; `LOCALNET_RPC` set runs them, and the on-chain lifecycle was run that way, see LOG.md "Step 4").
+`cd server && npm ci && npm test`: 94 tests, 90 pass, 0 fail, 4 skipped (they need a local validator; `LOCALNET_RPC` set runs them, and the on-chain lifecycle was run that way, see LOG.md "Step 4").
 The app type-checks: `npm ci && npx tsc --noEmit`.
 
 ## 6. Mobile
@@ -53,6 +53,15 @@ The app type-checks: `npm ci && npx tsc --noEmit`.
 | Connect and sign through Seed Vault on a Seeker | `docs/screens/step1-seeker-*.png`, `docs/screens/step5-*.png`, logcat in `docs/seeker-sign-*.txt` |
 | The app follows the server's network by itself (no cluster setting to find) | `src/features/acervus/use-acervus.ts`, screenshots `step5-seeker-cluster-mismatch-before.png` and `step5-seeker-devnet-approve-active.png` |
 | Notifications are local (expo-notifications), not push | `src/features/acervus/notify.ts` header; README |
+
+## 7. Seeker Genesis Token perk
+
+| Claim | Check |
+|---|---|
+| One plan per wallet; a Seeker Genesis Token holder gets two | `curl -s 'https://acervus.ochinimus.app/api/plans?owner=<wallet>'` returns `limit`, `sgt`, `canAdd`. For `4a8o45skRPcyjAdyR8yES215Swvh8uTpZD6KLarhxCJ7` (a wallet that holds one) it returned limit 2, sgt true; for the Seeker wallet used for the live plan (`ASCQRp61...natX`) limit 1, sgt false (it holds none) |
+| The server really asks mainnet | `server/src/sgt.ts` (`@solana-mobile/skr-genesis-token`, mainnet RPC whatever the plans' network) |
+| The limit holds at grant and at register, each plan has its own heap, run, history and revoke, the scheduler runs both | `server/src/planner.test.ts`, tests named "SGT perk" |
+| Not shown: a second plan actually granted on chain by a holder. No holder wallet was available to sign one. |  |
 
 ## What is NOT proven (read this)
 

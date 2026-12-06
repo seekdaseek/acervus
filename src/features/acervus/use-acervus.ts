@@ -1,8 +1,8 @@
 import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import { useQuery } from '@tanstack/react-query'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
-import { getHealth, getHeap, getHistory, getPlan, kv } from './api'
+import { getHealth, getHeap, getHistory, getPlans, kv } from './api'
 import { notifyNewDecisions } from './notify'
 import { pushWidget } from './widget'
 
@@ -30,13 +30,20 @@ export function useAcervus() {
   return { wallet, client, cluster, owner, health, net, mismatch }
 }
 
+/** All of the wallet's active plans (one, or two for a Seeker Genesis Token holder) and the one on screen. */
 export function usePlanQueries(owner: string | null) {
-  const plan = useQuery({ queryKey: ['plan', owner], queryFn: () => getPlan(owner!), enabled: !!owner })
-  const hasPlan = !!plan.data
-  const heap = useQuery({ queryKey: ['heap', owner], queryFn: () => getHeap(owner!), enabled: !!owner && hasPlan, refetchInterval: 60_000 })
-  const history = useQuery({ queryKey: ['history', owner], queryFn: () => getHistory(owner!), enabled: !!owner && hasPlan, refetchInterval: 60_000 })
+  const plans = useQuery({ queryKey: ['plans', owner], queryFn: () => getPlans(owner!), enabled: !!owner })
+  const list = plans.data?.plans ?? []
+  const [picked, setPicked] = useState<number | null>(() => (kv.getNumber('selPlan') ?? null))
+  const selected = list.find((p) => p.id === picked) ?? list[list.length - 1] ?? null
+  const select = (id: number) => { setPicked(id); kv.set('selPlan', id) }
+  const hasPlan = !!selected
+  const planId = selected?.id ?? null
+  const plan = { data: selected, isLoading: plans.isLoading }
+  const heap = useQuery({ queryKey: ['heap', owner, planId], queryFn: () => getHeap(owner!, planId), enabled: !!owner && hasPlan, refetchInterval: 60_000 })
+  const history = useQuery({ queryKey: ['history', owner, planId], queryFn: () => getHistory(owner!, planId), enabled: !!owner && hasPlan, refetchInterval: 60_000 })
   // every time fresh data lands: refresh the widget, and tell the user about decisions they have not seen
   useEffect(() => { if (heap.data) pushWidget(heap.data) }, [heap.data])
   useEffect(() => { if (history.data) void notifyNewDecisions(history.data.decisions) }, [history.data])
-  return { plan, heap, history }
+  return { plan, plans: list, meta: plans.data ?? null, selected, select, heap, history }
 }

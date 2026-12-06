@@ -25,9 +25,10 @@ export interface Health {
 export interface Quote { token: string; priceUsd: number; asOfMs: number; avg30dUsd: number | null; attribution: Attribution }
 export interface GrantTx { transactionBase64: string; delegationPda: string; nonce: string; expiryTs: number; weeklyBase: string; lifetimeTotalBase: string; allowanceBase: string | null }
 export interface Plan { id: number; owner: string; token: 'SOL' | 'SKR'; mint: string; weeklyUsdc: number; ceilingUsd: number | null; weeks: number; delegationPda: string; expiryTs: number; nextRunTs: number | null; createdAt: number }
+export interface Plans { plans: Plan[]; limit: number; sgt: boolean; canAdd: boolean }
 export interface DecisionRow { id: number; ts: number; token: string; action: 'BUY' | 'SKIP'; code: string; reason: string; price_usd: number | null; ceiling_usd: number; weekly_usdc: number; tx_signature: string | null; mode: string | null }
 export interface Heap {
-  token: string; weeklyUsdc: number; weeksBought: number; weeksSkipped: number; pulledUsdc: number; stackedToken: number; stackedIsSimulated: boolean
+  planId?: number; token: string; weeklyUsdc: number; weeksBought: number; weeksSkipped: number; pulledUsdc: number; stackedToken: number; stackedIsSimulated: boolean
   avgCostUsd: number | null; currentPriceUsd: number | null; last: DecisionRow | null; nextRunTs: number | null /* unix seconds */; network: 'devnet' | 'mainnet'; label: string | null; attribution: Attribution
 }
 
@@ -54,5 +55,7 @@ export const getQuote = (token: string) => api<Quote>(`/api/quote?token=${token}
 export const getPlan = async (owner: string): Promise<Plan | null> => {
   try { return await api<Plan>(`/api/plan?owner=${owner}`) } catch (e) { if (e instanceof ApiError && e.status === 404) return null; throw e }
 }
-export const getHeap = (owner: string) => api<Heap>(`/api/heap?owner=${owner}`)
-export const getHistory = (owner: string) => api<{ decisions: DecisionRow[]; attribution: Attribution }>(`/api/history?owner=${owner}`)
+export const getPlans = (owner: string) => api<Plans>(`/api/plans?owner=${owner}`)
+const pq = (planId?: number | null) => (planId ? `&plan=${planId}` : '')
+export const getHeap = (owner: string, planId?: number | null) => api<Heap>(`/api/heap?owner=${owner}${pq(planId)}`)
+export const getHistory = (owner: string, planId?: number | null) => api<{ decisions: DecisionRow[]; attribution: Attribution }>(`/api/history?owner=${owner}${pq(planId)}`)

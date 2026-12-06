@@ -78,26 +78,28 @@ export function createApp(cfg: Config, cg: CoingeckoClient, store: Store, faucet
       if (url.pathname.startsWith('/api/plan') || url.pathname === '/api/heap') {
         if (!planner) return json(res, 503, { error: 'plans are off: set EXECUTOR_KEYPAIR (or FAUCET_KEYPAIR) and TUSD_MINT' })
         const owner = url.searchParams.get('owner')
-        if (req.method === 'GET' && url.pathname === '/api/plan') return json(res, 200, await planner.plan(owner))
-        if (req.method === 'GET' && url.pathname === '/api/heap') return json(res, 200, { ...(await planner.heap(owner)), attribution: ATTRIBUTION })
+        const planId = url.searchParams.get('plan')
+        if (req.method === 'GET' && url.pathname === '/api/plans') return json(res, 200, await planner.plansFor(owner))
+        if (req.method === 'GET' && url.pathname === '/api/plan') return json(res, 200, await planner.plan(owner, planId))
+        if (req.method === 'GET' && url.pathname === '/api/heap') return json(res, 200, { ...(await planner.heap(owner, planId)), attribution: ATTRIBUTION })
         if (req.method === 'POST') {
           const b = (await readBody(req)) as Record<string, unknown>
           if (url.pathname === '/api/plan/grant-tx') return json(res, 200, await planner.grantTx(b))
           if (url.pathname === '/api/plan/register') return json(res, 200, await planner.registerPlan(b))
-          if (url.pathname === '/api/plan/revoke-tx') return json(res, 200, await planner.revokeTx(b.owner))
-          if (url.pathname === '/api/plan/revoked') return json(res, 200, await planner.confirmRevoked(b.owner))
+          if (url.pathname === '/api/plan/revoke-tx') return json(res, 200, await planner.revokeTx(b.owner, b.planId))
+          if (url.pathname === '/api/plan/revoked') return json(res, 200, await planner.confirmRevoked(b.owner, b.planId))
           if (url.pathname === '/api/plan/run-now') {
-            const key = String(b.owner)
+            const key = `${String(b.owner)}:${String(b.planId ?? '')}`
             const now = Date.now()
             if (now - (lastRun.get(key) ?? 0) < 10_000) return json(res, 429, { error: 'one run every 10 seconds per wallet' })
             lastRun.set(key, now)
-            const r = await planner.runNow(b.owner)
+            const r = await planner.runNow(b.owner, b.planId)
             return json(res, 200, r)
           }
         }
         return json(res, 404, { error: 'not found' })
       }
-      if (req.method === 'GET' && url.pathname === '/api/history') return json(res, 200, { decisions: store.decisions(50, url.searchParams.get('owner') ?? undefined), attribution: ATTRIBUTION })
+      if (req.method === 'GET' && url.pathname === '/api/history') return json(res, 200, { decisions: histRows(store, url.searchParams.get('owner') ?? undefined, url.searchParams.get('plan')), attribution: ATTRIBUTION })
       if (req.method === 'GET' && url.pathname === '/api/calls') return json(res, 200, { calls: store.calls() })
       return json(res, 404, { error: 'not found' })
     } catch (e) {
@@ -105,4 +107,10 @@ export function createApp(cfg: Config, cg: CoingeckoClient, store: Store, faucet
       return json(res, 400, { error: e instanceof SyntaxError ? 'bad json' : 'bad request' })
     }
   })
+}
+
+/** History for a wallet; with ?plan=<id> only that plan's decisions. */
+function histRows(store: Store, owner: string | undefined, plan: string | null) {
+  const rows = store.decisions(plan ? 200 : 50, owner) as Array<{ plan_id: number | null }>
+  return plan ? rows.filter((r) => String(r.plan_id) === plan).slice(0, 50) : rows
 }

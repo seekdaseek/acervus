@@ -108,12 +108,13 @@ export class Store implements CallLog {
   activePlan(owner: string): PlanRow | null {
     return this.planFrom(this.db.prepare('SELECT * FROM plans WHERE owner = ? AND revoked_at IS NULL ORDER BY id DESC LIMIT 1').get(owner) as Record<string, unknown> | undefined)
   }
-  /** active plans, newest first per owner */
+  /** every active plan, newest first (a wallet can hold two) */
   activePlans(): PlanRow[] {
-    const rows = this.db.prepare('SELECT * FROM plans WHERE revoked_at IS NULL ORDER BY id DESC').all() as Array<Record<string, unknown>>
-    const seen = new Set<string>(); const out: PlanRow[] = []
-    for (const r of rows) { const p = this.planFrom(r)!; if (!seen.has(p.owner)) { seen.add(p.owner); out.push(p) } }
-    return out
+    return (this.db.prepare('SELECT * FROM plans WHERE revoked_at IS NULL ORDER BY id DESC').all() as Array<Record<string, unknown>>).map((r) => this.planFrom(r)!)
+  }
+  /** one wallet's active plans, oldest first so "plan 1" stays plan 1 */
+  activePlansOf(owner: string): PlanRow[] {
+    return (this.db.prepare('SELECT * FROM plans WHERE owner = ? AND revoked_at IS NULL ORDER BY id ASC').all(owner) as Array<Record<string, unknown>>).map((r) => this.planFrom(r)!)
   }
   lastDecisionTs(planId: number): number | null {
     const r = this.db.prepare('SELECT MAX(ts) AS t FROM decisions WHERE plan_id = ?').get(planId) as { t: number | null }

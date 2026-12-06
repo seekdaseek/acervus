@@ -16,6 +16,8 @@ export interface Config {
   network: 'devnet' | 'mainnet'
   /** plan period in seconds: a week on mainnet always; devnet may shorten it (ACERVUS_PERIOD_S) so a live plan shows many runs. The program floor is 1 s. */
   periodS: number
+  /** mainnet RPC used only to look for a Seeker Genesis Token (the token lives on mainnet) */
+  sgtRpcUrl: string
   /** RPC for the faucet's chain calls (devnet only) */
   rpcUrl: string
   /** 'acervus test dollar' (tUSD) mint on devnet; public address, safe in env */
@@ -41,6 +43,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     maxImpactPct: 1,
     network: network === 'mainnet' ? 'mainnet' : 'devnet',
     periodS: network === 'mainnet' ? 604_800 : periodOf(env.ACERVUS_PERIOD_S),
+    sgtRpcUrl: env.SGT_RPC_URL ?? 'https://api.mainnet-beta.solana.com',
     rpcUrl: env.SOLANA_RPC_URL ?? (network === 'mainnet' ? 'https://api.mainnet-beta.solana.com' : 'https://api.devnet.solana.com'),
     tusdMint: env.TUSD_MINT || undefined,
     faucetKeypair: env.FAUCET_KEYPAIR || undefined,

@@ -108,3 +108,13 @@ First run (manual run-now): BUY, SOL $61.48 under ceiling $73.58, pull tx 5pig6h
 Scheduler: in-process runDue every 10 min (periodS < 1 day); a plan runs when 6 h minus 36 min have passed since its last decision. Restart-safe (state in sqlite).
 Changes: app cluster follows server network (5ad8fca); scheduler tick 10 min.
 UNTESTED: a scheduled (not manual) run; labels still say "week".
+
+## Overnight Dec 7: design pass, SGT perk, release signing (written ~01:00 EET)
+
+- Design: docs/DESIGN.md (research honestly limited to what the pages stated), restyled ui.tsx + four screens + widget XML. Before screenshots: docs/screens/before/ (emulator, build6); after: docs/screens/after/ (emulator, release build 9). First before-set was of the launcher by mistake (adb focus), redone.
+- A stray solana-test-validator from my own earlier emulator testing had run 8h44m at ~98% CPU and made the Mac, the emulator (ANR) and the gradle build crawl (build 9 took 18 min). Killed by PID after checking its cwd/args were mine.
+- SGT perk: server/src/sgt.ts, planner quota (1, or 2 for a holder; checked at grant and register), plansFor(), planId on run-now/revoke/heap/history, activePlans() no longer dedupes per owner (scheduler runs both). 94 tests, 90 pass, 4 skipped (localnet). Live check against real mainnet: cj7 (4a8o45...) true, natX false, random false.
+- Deployed to the VPS twice (new dep via staged npm ci, then nextRunTs fix); only the acervus PM2 process was touched. Pre-deploy DB copy /opt/backups/acervus-pre-sgt.db, old trees /opt/acervus.old and /opt/acervus/dist.prev. Live plan 1 intact after both (1 BUY, 1 SKIP); next scheduled run 04:10:27 UTC Dec 7.
+- nextRunTs now equals the boundary runDue uses (it was 100 s earlier).
+- Release signing: keystore + gradle properties under /Volumes/D/_keys/acervus/ (mode 600, outside the repo); scripts/apply-release-signing.py patches the generated android/. Signed APK release/acervus-1.0.0-release.apk, cert CN=ochinimus O=seekdaseek, SHA-256 189a7a46...c839eb, versionName 1.0.0 (app.json version added). Not installed on the Seeker.
+- Not submitted anywhere. Listing draft: docs/STORE-LISTING.md.
