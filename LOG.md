@@ -59,3 +59,10 @@
 - Conclusion: hypothesis REFUTED. Chain (devnet vs mainnet) does not change the result; the TA rejects in both. Evidence: docs/seeker-sign-mainnet-test-logcat.txt, docs/screens/test-m-*.png.
 - Note: the authorize result's advertised chain is not printed in logcat (the module logs only params), so not captured.
 - Next: item (iii) order a) nuntius natX, b) acervus natX, c) acervus dapp2.
+
+## 2026-12-06 Seeker sign: item (iii)(a) nuntius sign-in
+- nuntius (RN MWA module, identity https://nuntius.ochinimus.app, chain solana:mainnet) authorize with sign_in_payload on the Seeker at 15:33 local, user approved in Seed Vault.
+- Result: FAIL, identical to acervus: SVCA sign_transaction invoke failed ret 0xf57e1007 origin 4 (TA), attempts_left 255 -> "actionSignTransaction result empty"; MWA session terminated, nuntius CancellationException, app shows "sign in dismissed".
+- Account used: which card was picked is NOT in logcat; the user reported only the failure (natX was requested; unconfirmed).
+- Conclusion so far: the same app that signed on mainnet Sep 22 now fails with the same TA error as acervus => not an acervus bug, not a chain issue. Points at Seed Vault side (Seed Vault Wallet 1.23.0 updated 2026-11-29 is the main suspect). No MWA lib diff needed.
+- Evidence: docs/seeker-sign-nuntius-test-logcat.txt.

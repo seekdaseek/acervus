@@ -1,0 +1,17 @@
+# Seeker sign test (a): nuntius sign-in, mainnet, 2026-12-06 15:33 local
+12-06 15:32:51.372 D/SolanaMobileWalletAdapterModule(22762): invoke `authorize` with params {"sign_in_payload":{...},"identity":{"icon":"identity-icon-192.png","uri":"https://nuntius.ochinimus.app","name":"nuntius"},"chain":"solana:mainnet"
+12-06 15:32:55.983 I/ActivityTaskManager( 1946): START u0 {act=com.solanamobile.seedvault.wallet.v1.ACTION_SIGN_MESSAGE xflg=0x4 pkg=com.solanamobile.seedvaultimpl cmp=com.solanamobile.seedvaultimpl/.authorizeActivityPrivilegedAlias (has ex
+12-06 15:32:56.721 D/SeedVaultService( 1946): signConfirmation: Calling into the JNI
+12-06 15:33:00.924 D/SeedVaultService( 1946): actionSignTransaction: Calling into the JNI
+12-06 15:33:01.372 E/SVCA    ( 1946): sign_transaction invoke failed with ret: 0xf57e1007 origin: 4 (TA)
+12-06 15:33:01.373 E/SV_CA_GLUELAYER( 1946): Java_com_android_server_SeedVaultService_sv_1glue_1sign_1transaction: sign_transaction returned error f57e1007, attempts_left 255
+12-06 15:33:01.373 E/SeedVaultService( 1946): Could not get signed transaction from JNI/TA!
+12-06 15:33:01.373 E/SeedVault-AuthorizeActivity(18116): actionSignTransaction result empty. Something went wrong
+12-06 15:33:08.629 D/SolanaMobileWalletAdapterModule(22762): invoke `authorize` with params {"sign_in_payload":{...},"identity":{"icon":"identity-icon-192.png","uri":"https://nuntius.ochinimus.app","name":"nuntius"},"chain":"solana:mainnet"
+12-06 15:33:10.421 I/ActivityTaskManager( 1946): START u0 {act=com.solanamobile.seedvault.wallet.v1.ACTION_SIGN_MESSAGE xflg=0x4 pkg=com.solanamobile.seedvaultimpl cmp=com.solanamobile.seedvaultimpl/.authorizeActivityPrivilegedAlias (has ex
+12-06 15:33:11.148 D/SeedVaultService( 1946): signConfirmation: Calling into the JNI
+12-06 15:33:15.233 D/SeedVaultService( 1946): actionSignTransaction: Calling into the JNI
+12-06 15:33:15.655 E/SVCA    ( 1946): sign_transaction invoke failed with ret: 0xf57e1007 origin: 4 (TA)
+12-06 15:33:15.656 E/SV_CA_GLUELAYER( 1946): Java_com_android_server_SeedVaultService_sv_1glue_1sign_1transaction: sign_transaction returned error f57e1007, attempts_left 255
+12-06 15:33:15.656 E/SeedVaultService( 1946): Could not get signed transaction from JNI/TA!
+12-06 15:33:15.656 E/SeedVault-AuthorizeActivity(18116): actionSignTransaction result empty. Something went wrong
