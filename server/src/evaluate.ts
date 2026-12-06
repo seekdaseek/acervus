@@ -18,17 +18,18 @@ export async function evaluate(req: EvalRequest, cg: CoingeckoClient, cfg: Confi
   const t = TOKENS[req.token]
   let price: { priceUsd: number; asOfMs: number } | null = null
   let poolLiq: number | null = null
+  let pool: { address: string; liquidityUsd: number } | null = null
   try {
     price = t.cgId ? await cg.spot(t.cgId) : await cg.onchainPrice(t.mint)
   } catch { price = null }
   if (req.token === 'SKR') {
-    try { poolLiq = await cg.topPoolLiquidityUsd(t.mint) } catch { poolLiq = null }
+    try { pool = await cg.topPool(t.mint); poolLiq = pool.liquidityUsd } catch { pool = null; poolLiq = null }
   }
   let ceiling = req.ceilingUsd
   let source: EvalResult['ceilingSource'] = 'plan'
   if (ceiling === undefined) {
-    // default ceiling = CoinGecko 30-day average; only SOL has a coin id, SKR plans must carry an explicit ceiling
-    try { ceiling = t.cgId ? await cg.average30d(t.cgId) : undefined } catch { ceiling = undefined }
+    // default ceiling = CoinGecko 30-day average: SOL from market_chart, SKR from the deepest SKR pool's onchain daily OHLCV
+    try { ceiling = t.cgId ? await cg.average30d(t.cgId) : pool ? await cg.poolAverage30d(pool.address) : undefined } catch { ceiling = undefined }
     source = ceiling === undefined ? 'none' : '30d_average'
   }
   const decision = decide({

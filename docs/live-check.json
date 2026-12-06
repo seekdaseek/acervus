@@ -1,0 +1,85 @@
+{
+  "ranAt": "2026-12-06T13:12:38.176Z",
+  "keyless_geckoterminal_mirror": {
+    "skrTokenInfo": {
+      "name": "Seeker",
+      "symbol": "SKR",
+      "decimals": 6,
+      "address": "SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3"
+    },
+    "skrOnchainPrice": {
+      "priceUsd": 0.008246058148855455,
+      "asOfMs": 1796562791042,
+      "fetchedAtMs": 1796562791042
+    },
+    "wsolOnchainPrice": {
+      "priceUsd": 59.89098216658268,
+      "asOfMs": 1796562795147,
+      "fetchedAtMs": 1796562795147
+    },
+    "skrTopPool": {
+      "address": "VY1ZQXjqBwvuWgVfTfhqanJe96GGoQrX7xZZDrWPGiT",
+      "liquidityUsd": 465069.338
+    },
+    "skrPool30dAvg": 0.009677492987466231,
+    "skrEvaluate5usdc": {
+      "decision": {
+        "action": "BUY",
+        "code": "under_ceiling",
+        "reason": "SKR was $0.00825, under your ceiling $0.00968"
+      },
+      "priceUsd": 0.008246058148855455,
+      "ceilingUsd": 0.009677492987466231,
+      "ceilingSource": "30d_average",
+      "attribution": {
+        "text": "Data by CoinGecko",
+        "url": "https://www.coingecko.com/"
+      }
+    }
+  },
+  "coingecko_keyed": "SKIPPED: COINGECKO_API_KEY not set. api.coingecko.com onchain without a key answers 401 (curl, Dec 6 2026).",
+  "callLog": [
+    {
+      "ts": 1796562827951,
+      "endpoint": "/onchain/networks/solana/pools/VY1ZQXjqBwvuWgVfTfhqanJe96GGoQrX7xZZDrWPGiT/ohlcv/day?aggregate=1&limit=30&currency=usd&token=base",
+      "status": 200,
+      "note": null
+    },
+    {
+      "ts": 1796562803651,
+      "endpoint": "/onchain/networks/solana/pools/VY1ZQXjqBwvuWgVfTfhqanJe96GGoQrX7xZZDrWPGiT/ohlcv/day?aggregate=1&limit=30&currency=usd&token=base",
+      "status": 429,
+      "note": null
+    },
+    {
+      "ts": 1796562799583,
+      "endpoint": "/onchain/networks/solana/tokens/SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3/pools?page=1",
+      "status": 200,
+      "note": null
+    },
+    {
+      "ts": 1796562795145,
+      "endpoint": "/onchain/simple/networks/solana/token_price/So11111111111111111111111111111111111111112",
+      "status": 200,
+      "note": null
+    },
+    {
+      "ts": 1796562791038,
+      "endpoint": "/onchain/simple/networks/solana/token_price/SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3",
+      "status": 200,
+      "note": null
+    },
+    {
+      "ts": 1796562766729,
+      "endpoint": "/onchain/simple/networks/solana/token_price/SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3",
+      "status": 429,
+      "note": null
+    },
+    {
+      "ts": 1796562762654,
+      "endpoint": "/onchain/networks/solana/tokens/SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3",
+      "status": 200,
+      "note": null
+    }
+  ]
+}

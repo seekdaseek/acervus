@@ -35,7 +35,9 @@ export function createApp(cfg: Config, cg: CoingeckoClient, store: Store): Serve
         try {
           const q = t.cgId ? await cg.spot(t.cgId) : await cg.onchainPrice(t.mint)
           let avg30d: number | null = null
-          if (t.cgId) { try { avg30d = await cg.average30d(t.cgId) } catch { avg30d = null } }
+          try {
+            avg30d = t.cgId ? await cg.average30d(t.cgId) : await cg.poolAverage30d((await cg.topPool(t.mint)).address)
+          } catch { avg30d = null }
           return json(res, 200, { token, priceUsd: q.priceUsd, asOfMs: q.asOfMs, avg30dUsd: avg30d, attribution: ATTRIBUTION })
         } catch {
           return json(res, 502, { error: 'no fresh price', attribution: ATTRIBUTION })

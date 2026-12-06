@@ -70,21 +70,47 @@ test('no key at all: SKIP no fresh price, no fetch', async () => {
   const r = await evaluate({ token: 'SOL', weeklyUsdc: 5, ceilingUsd: 140 }, cg, cfg, store, NOW)
   assert.equal(r.decision.reason, 'no fresh price'); assert.equal(hits, 0)
 })
-test('SKR: onchain price + pool depth; thin pool refuses, deep pool buys', async () => {
-  const price = { status: 200, body: { data: { attributes: { token_prices: { [SKR]: '0.02' } } } } }
-  const pools = (l: string) => ({ status: 200, body: { data: [{ attributes: { reserve_in_usd: l } }] } })
-  const thin = rig({ '/token_price/': price, '/pools': pools('300') })
+const skrPrice = { status: 200, body: { data: { attributes: { token_prices: { [SKR]: '0.02' } } } } }
+const skrPools = (liq: string, address = 'POOLX') => ({ status: 200, body: { data: [{ attributes: { address, reserve_in_usd: liq }, relationships: { base_token: { data: { id: 'solana_' + SKR } } } }] } })
+const skrOhlcv = (n: number, close: number) => ({ status: 200, body: { data: { attributes: { ohlcv_list: Array.from({ length: n }, (_, i) => [1000 - i, 0, 0, 0, close, 1]) } } } })
+test('SKR: thin pool refuses, deep pool buys (explicit ceiling)', async () => {
+  const thin = rig({ '/token_price/': skrPrice, '/tokens/': skrPools('300') })
   const a = await evaluate({ token: 'SKR', weeklyUsdc: 5, ceilingUsd: 0.05 }, thin.cg, thin.cfg, thin.store, NOW)
   assert.equal(a.decision.code, 'thin_pool')
-  const deep = rig({ '/token_price/': price, '/pools': pools('900000') })
+  const deep = rig({ '/token_price/': skrPrice, '/tokens/': skrPools('900000') })
   const b = await evaluate({ token: 'SKR', weeklyUsdc: 5, ceilingUsd: 0.05 }, deep.cg, deep.cfg, deep.store, NOW)
   assert.equal(b.decision.action, 'BUY')
 })
-test('SKR without a ceiling has no 30-day average: skips, never guesses', async () => {
-  const price = { status: 200, body: { data: { attributes: { token_prices: { [SKR]: '0.02' } } } } }
-  const r = rig({ '/token_price/': price, '/pools': { status: 200, body: { data: [{ attributes: { reserve_in_usd: '900000' } }] } } })
+test('SKR default ceiling = 30-day average of the deepest pool OHLCV; price over it skips with the reason', async () => {
+  const r = rig({ '/token_price/': skrPrice, '/tokens/': skrPools('900000'), '/pools/POOLX/ohlcv/day': skrOhlcv(30, 0.015) })
+  const e = await evaluate({ token: 'SKR', weeklyUsdc: 5 }, r.cg, r.cfg, r.store, NOW)
+  assert.equal(e.ceilingSource, '30d_average'); assert.ok(Math.abs((e.ceilingUsd ?? 0) - 0.015) < 1e-12)
+  assert.equal(e.decision.action, 'SKIP'); assert.equal(e.decision.reason, 'SKR was $0.0200, your ceiling $0.0150')
+})
+test('SKR default ceiling: price under the 30-day average buys', async () => {
+  const r = rig({ '/token_price/': skrPrice, '/tokens/': skrPools('900000'), '/pools/POOLX/ohlcv/day': skrOhlcv(30, 0.03) })
+  assert.equal((await evaluate({ token: 'SKR', weeklyUsdc: 5 }, r.cg, r.cfg, r.store, NOW)).decision.action, 'BUY')
+})
+test('SKR with OHLCV failing and no plan ceiling: SKIP no_ceiling, never guesses', async () => {
+  const r = rig({ '/token_price/': skrPrice, '/tokens/': skrPools('900000'), '/ohlcv/': { status: 500, body: {} } })
   const e = await evaluate({ token: 'SKR', weeklyUsdc: 5 }, r.cg, r.cfg, r.store, NOW)
   assert.equal(e.decision.code, 'no_ceiling'); assert.equal(e.ceilingSource, 'none')
+})
+test('SKR with fewer than 20 OHLCV days: no_ceiling', async () => {
+  const r = rig({ '/token_price/': skrPrice, '/tokens/': skrPools('900000'), '/ohlcv/': skrOhlcv(10, 0.015) })
+  assert.equal((await evaluate({ token: 'SKR', weeklyUsdc: 5 }, r.cg, r.cfg, r.store, NOW)).decision.code, 'no_ceiling')
+})
+test('SKR pools endpoint down: SKIP no_liquidity_data (never buy blind)', async () => {
+  const r = rig({ '/token_price/': skrPrice, '/tokens/': { status: 429, body: {} } })
+  assert.equal((await evaluate({ token: 'SKR', weeklyUsdc: 5, ceilingUsd: 0.05 }, r.cg, r.cfg, r.store, NOW)).decision.code, 'no_liquidity_data')
+})
+test('SKR price endpoint down: SKIP no fresh price', async () => {
+  const r = rig({ '/token_price/': { status: 500, body: {} }, '/tokens/': skrPools('900000') })
+  assert.equal((await evaluate({ token: 'SKR', weeklyUsdc: 5, ceilingUsd: 0.05 }, r.cg, r.cfg, r.store, NOW)).decision.reason, 'no fresh price')
+})
+test('SKR weekly amount over the mainnet cap is refused before any pricing matters', async () => {
+  const r = rig({ '/token_price/': skrPrice, '/tokens/': skrPools('900000') })
+  assert.equal((await evaluate({ token: 'SKR', weeklyUsdc: 6, ceilingUsd: 0.05 }, r.cg, r.cfg, r.store, NOW)).decision.code, 'over_cap')
 })
 
 test('HTTP: /api/decide returns the decision + "Data by CoinGecko"; bad input is 400; key never in /api/calls', async () => {

@@ -26,7 +26,7 @@ Node 22.13+ / TypeScript, no native deps (SQLite is `node:sqlite`). The app talk
 
 ## Decision rules (src/decide.ts, table-tested)
 
-Order: invalid input, over cap, no price, stale price (>10 min), no ceiling, SKR pool depth (>1% estimated impact, refuse), price over ceiling (SKIP "SOL was $X, your ceiling $Y"), else BUY. Any CoinGecko error, empty answer or missing key means price=null, so the week is skipped with "no fresh price" and nothing is bought blind. Default ceiling is the CoinGecko 30-day average; SKR has no coin id on the free endpoints used here, so an SKR plan must carry an explicit ceiling.
+Order: invalid input, over cap, no price, stale price (>10 min), no ceiling, SKR pool depth (>1% estimated impact, refuse), price over ceiling (SKIP "SOL was $X, your ceiling $Y"), else BUY. Any CoinGecko error, empty answer or missing key means price=null, so the week is skipped with "no fresh price" and nothing is bought blind. Default ceiling is the CoinGecko 30-day average; SKR has no coin id in this client, so its default ceiling is the 30-day average of the deepest SKR/USDC pool daily OHLCV.
 
 ## Not covered yet (Step 3+)
 

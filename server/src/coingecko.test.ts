@@ -91,9 +91,35 @@ test('onchainPrice reads token_prices[mint]', async () => {
   assert.equal((await cg.onchainPrice(mint)).priceUsd, 0.0213)
   assert.ok(calls[0]!.url.includes('/onchain/simple/networks/solana/token_price/' + mint))
 })
-test('topPoolLiquidityUsd takes the deepest pool', async () => {
-  const { cg } = mk('demo', 'K', () => ({ status: 200, body: { data: [{ attributes: { reserve_in_usd: '1000' } }, { attributes: { reserve_in_usd: '9000.5' } }, { attributes: {} }] } }))
-  assert.equal(await cg.topPoolLiquidityUsd('m'), 9000.5)
+const MINT = 'SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3'
+const poolRow = (address: string, liq: string, base = MINT) => ({ attributes: { address, reserve_in_usd: liq }, relationships: { base_token: { data: { id: 'solana_' + base } } } })
+test('topPool takes the deepest pool where the token is BASE, ignoring pools where it is the quote', async () => {
+  const { cg } = mk('demo', 'K', () => ({ status: 200, body: { data: [poolRow('small', '1000'), poolRow('deep', '9000.5'), poolRow('quoteside', '99999', 'OTHER'), { attributes: {} }] } }))
+  assert.deepEqual(await cg.topPool(MINT), { address: 'deep', liquidityUsd: 9000.5 })
+})
+test('topPool throws when no base pool exists', async () => {
+  const { cg } = mk('demo', 'K', () => ({ status: 200, body: { data: [poolRow('x', '5', 'OTHER')] } }))
+  await assert.rejects(cg.topPool(MINT))
+})
+test('poolAverage30d: mean of closes (index 4), newest-first list, calls the ohlcv/day endpoint; < 20 days throws', async () => {
+  const list = (n: number) => ({ data: { attributes: { ohlcv_list: Array.from({ length: n }, (_, i) => [1000 - i, 0, 0, 0, 0.01 + i * 0.001, 5]) } } })
+  const a = mk('demo', 'K', () => ({ status: 200, body: list(30) }))
+  assert.ok(Math.abs((await a.cg.poolAverage30d('POOL')) - (0.01 + 0.001 * 14.5)) < 1e-12)
+  assert.ok(a.calls[0]!.url.includes('/onchain/networks/solana/pools/POOL/ohlcv/day?aggregate=1&limit=30&currency=usd&token=base'))
+  const b = mk('demo', 'K', () => ({ status: 200, body: list(19) }))
+  await assert.rejects(b.cg.poolAverage30d('POOL'))
+})
+test('tokenInfo reads name, symbol, decimals', async () => {
+  const { cg } = mk('demo', 'K', () => ({ status: 200, body: { data: { attributes: { name: 'Seeker', symbol: 'SKR', decimals: 6, address: MINT } } } }))
+  assert.deepEqual(await cg.tokenInfo(MINT), { name: 'Seeker', symbol: 'SKR', decimals: 6, address: MINT })
+})
+test('mirror mode: GeckoTerminal base, no /onchain prefix, no key header, no key needed', async () => {
+  const calls: string[] = []; const hdrs: Array<Record<string, string>> = []
+  const fetchFn = (async (u: string, init: RequestInit) => { calls.push(u); hdrs.push(init.headers as Record<string, string>); return new Response(JSON.stringify({ data: { attributes: { token_prices: { [MINT]: '0.008' } } } })) }) as unknown as typeof fetch
+  const cg = new CoingeckoClient({ plan: 'demo', apiKey: undefined, mirror: 'geckoterminal', log: { record() {} }, fetchFn })
+  assert.equal((await cg.onchainPrice(MINT)).priceUsd, 0.008)
+  assert.equal(calls[0], `https://api.geckoterminal.com/api/v2/simple/networks/solana/token_price/${MINT}`)
+  assert.deepEqual(Object.keys(hdrs[0]!), ['accept'])
 })
 test('the API key never appears in the logged endpoint', async () => {
   const { cg, logs } = mk('demo', 'SECRETKEY123', () => ({ status: 200, body: { solana: { usd: 1 } } }))

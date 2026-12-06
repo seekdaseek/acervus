@@ -30,12 +30,15 @@ export interface Quote {
 export interface ClientOpts {
   plan: CgPlan
   apiKey: string | undefined
+  /** proof-only mirror: CoinGecko's keyless GeckoTerminal API serves the same onchain data at /networks/... (no /onchain prefix, no key) */
+  mirror?: 'geckoterminal'
   log: CallLog
   fetchFn?: typeof fetch
   now?: () => number
   cacheMs?: number
 }
 
+const GT_BASE = 'https://api.geckoterminal.com/api/v2'
 export function baseUrl(plan: CgPlan): string {
   return plan === 'pro' ? 'https://pro-api.coingecko.com/api/v3' : 'https://api.coingecko.com/api/v3'
 }
@@ -57,14 +60,15 @@ export class CoingeckoClient {
   private async get<T>(path: string): Promise<T> {
     const hit = this.cache.get(path)
     if (hit && this.now() - hit.at < this.cacheMs) return hit.value as T
-    if (!this.o.apiKey) {
+    const mirror = this.o.mirror === 'geckoterminal'
+    if (!mirror && !this.o.apiKey) {
       this.o.log.record({ endpoint: path, status: 0, ts: this.now(), note: 'no api key configured' })
       throw new CgError(0, 'COINGECKO_API_KEY not set')
     }
     let res: Response
     try {
-      res = await this.f(baseUrl(this.o.plan) + path, {
-        headers: { accept: 'application/json', ...authHeader(this.o.plan, this.o.apiKey) },
+      res = await this.f(mirror ? GT_BASE + path.replace(/^\/onchain/, '') : baseUrl(this.o.plan) + path, {
+        headers: mirror ? { accept: 'application/json' } : { accept: 'application/json', ...authHeader(this.o.plan, this.o.apiKey as string) },
         signal: AbortSignal.timeout(10_000),
       })
     } catch (e) {
@@ -117,14 +121,37 @@ export class CoingeckoClient {
     return { priceUsd: p, asOfMs: t, fetchedAtMs: t }
   }
 
-  /** deepest pool for a token: liquidity in USD (onchain /networks/solana/tokens/{mint}/pools) */
-  async topPoolLiquidityUsd(mint: string): Promise<number> {
-    const j = await this.get<{ data?: Array<{ attributes?: { reserve_in_usd?: string } }> }>(
-      `/onchain/networks/solana/tokens/${encodeURIComponent(mint)}/pools?page=1`,
+  /** the deepest pool that has this token as BASE (so ohlcv/price are in the token's own terms): address + liquidity in USD */
+  async topPool(mint: string): Promise<{ address: string; liquidityUsd: number }> {
+    const j = await this.get<{
+      data?: Array<{ attributes?: { address?: string; reserve_in_usd?: string }; relationships?: { base_token?: { data?: { id?: string } } } }>
+    }>(`/onchain/networks/solana/tokens/${encodeURIComponent(mint)}/pools?page=1`)
+    const rows = (j.data ?? [])
+      .filter((d) => d.relationships?.base_token?.data?.id === `solana_${mint}` && d.attributes?.address)
+      .map((d) => ({ address: d.attributes!.address as string, liquidityUsd: Number(d.attributes!.reserve_in_usd) }))
+      .filter((r) => r.liquidityUsd > 0)
+    if (rows.length === 0) throw new CgError(200, `no pools for ${mint}`)
+    return rows.reduce((a, b) => (b.liquidityUsd > a.liquidityUsd ? b : a))
+  }
+
+  /** 30-day average of daily closes from the onchain pool OHLCV (newest first in the response). Needs >= 20 days. */
+  async poolAverage30d(pool: string): Promise<number> {
+    const j = await this.get<{ data?: { attributes?: { ohlcv_list?: Array<[number, number, number, number, number, number]> } } }>(
+      `/onchain/networks/solana/pools/${encodeURIComponent(pool)}/ohlcv/day?aggregate=1&limit=30&currency=usd&token=base`,
     )
-    const vals = (j.data ?? []).map((d) => Number(d.attributes?.reserve_in_usd)).filter((n) => n > 0)
-    if (vals.length === 0) throw new CgError(200, `no pools for ${mint}`)
-    return Math.max(...vals)
+    const closes = (j.data?.attributes?.ohlcv_list ?? []).map((r) => r[4]).filter((c) => typeof c === 'number' && c > 0)
+    if (closes.length < 20) throw new CgError(200, `only ${closes.length} ohlcv days for ${pool}`)
+    return closes.reduce((a, b) => a + b, 0) / closes.length
+  }
+
+  /** onchain token metadata, used to verify a mint reads as the token we think it is */
+  async tokenInfo(mint: string): Promise<{ name: string; symbol: string; decimals: number; address: string }> {
+    const j = await this.get<{ data?: { attributes?: { name?: string; symbol?: string; decimals?: number; address?: string } } }>(
+      `/onchain/networks/solana/tokens/${encodeURIComponent(mint)}`,
+    )
+    const a = j.data?.attributes
+    if (!a?.name || !a.symbol || typeof a.decimals !== 'number' || !a.address) throw new CgError(200, `no token info for ${mint}`)
+    return { name: a.name, symbol: a.symbol, decimals: a.decimals, address: a.address }
   }
 }
 
