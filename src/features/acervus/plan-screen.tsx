@@ -67,7 +67,7 @@ export function PlanScreen() {
 
   return (
     <Page>
-      {mismatch ? <Notice tone="warn">The server runs on {health.data?.network} but the wallet cluster is {cluster.id}. Switch it under Settings, Cluster.</Notice> : null}
+      {mismatch ? <Notice tone="warn">The server runs on {health.data?.network} but the app is on {cluster.id}. Switching to match the server.</Notice> : null}
       {health.data?.network === 'devnet' ? <Notice tone="info">Devnet mode: no real money. The stable token here is “{health.data.stable.name}”, a devnet test token, never USDC. Buys are pull-only, with no swap.</Notice> : null}
       {health.isError ? <Notice tone="error">Cannot reach the acervus server. Check the server address under About.</Notice> : null}
 
