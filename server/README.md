@@ -1,0 +1,33 @@
+# acervus server
+
+Node 22.13+ / TypeScript, no native deps (SQLite is `node:sqlite`). The app talks only to this server; the CoinGecko key lives only here.
+
+## Environment (an `.env.example` with these names is owed, see LOG.md)
+
+| var | default | meaning |
+|---|---|---|
+| `COINGECKO_API_KEY` | none | Demo or Pro key. Without it every decision is SKIP "no fresh price" |
+| `COINGECKO_PLAN` | `demo` | `demo` = api.coingecko.com + `x-cg-demo-api-key`; `pro` = pro-api.coingecko.com + `x-cg-pro-api-key` |
+| `ACERVUS_NETWORK` | `devnet` | `mainnet` hard-limits the weekly amount to 5 USDC in code; devnet allows up to 25 |
+| `PORT` | `3046` | listens on 127.0.0.1 only |
+| `ACERVUS_DB` | `acervus.db` | SQLite file: CoinGecko call log + decision history |
+
+## Run and test
+
+    npm install && npm test        # tsc + node --test (44 tests)
+    node --env-file-if-exists=.env dist/index.js
+
+## API
+
+- `GET /api/health`: plan, whether a key is configured (never the key), cap, attribution
+- `GET /api/quote?token=SOL|SKR`: price, 30-day average (SOL), "Data by CoinGecko"
+- `POST /api/decide {token, weeklyUsdc, ceilingUsd?}`: dry-run BUY/SKIP with the reason; recorded in history
+- `GET /api/history`, `GET /api/calls`: decisions and every CoinGecko call (endpoint, status, timestamp)
+
+## Decision rules (src/decide.ts, table-tested)
+
+Order: invalid input, over cap, no price, stale price (>10 min), no ceiling, SKR pool depth (>1% estimated impact, refuse), price over ceiling (SKIP "SOL was $X, your ceiling $Y"), else BUY. Any CoinGecko error, empty answer or missing key means price=null, so the week is skipped with "no fresh price" and nothing is bought blind. Default ceiling is the CoinGecko 30-day average; SKR has no coin id on the free endpoints used here, so an SKR plan must carry an explicit ceiling.
+
+## Not covered yet (Step 3+)
+
+Grant, pull, swap and revoke are not in this server yet. Live CoinGecko calls are UNTESTED until a key is configured: all tests inject `fetch`.

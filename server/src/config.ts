@@ -1,0 +1,30 @@
+// All configuration comes from the environment. COINGECKO_API_KEY lives only here, never in the app.
+export type CgPlan = 'demo' | 'pro'
+
+export interface Config {
+  port: number
+  dbPath: string
+  cgPlan: CgPlan
+  cgApiKey: string | undefined
+  /** hard per-week cap in USDC enforced in code; mainnet is 5, the app UI may allow up to 25 on devnet */
+  maxWeeklyUsdc: number
+  /** a quote older than this is stale (brief: >10 min => SKIP "no fresh price") */
+  maxPriceAgeMs: number
+  /** SKR is refused when the weekly amount moves the pool by more than this (percent) */
+  maxImpactPct: number
+}
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+  const plan = (env.COINGECKO_PLAN ?? 'demo').toLowerCase()
+  if (plan !== 'demo' && plan !== 'pro') throw new Error(`COINGECKO_PLAN must be demo or pro, got ${plan}`)
+  const network = (env.ACERVUS_NETWORK ?? 'devnet').toLowerCase()
+  return {
+    port: Number(env.PORT ?? 3046),
+    dbPath: env.ACERVUS_DB ?? 'acervus.db',
+    cgPlan: plan,
+    cgApiKey: env.COINGECKO_API_KEY || undefined,
+    maxWeeklyUsdc: network === 'mainnet' ? 5 : 25,
+    maxPriceAgeMs: 10 * 60_000,
+    maxImpactPct: 1,
+  }
+}

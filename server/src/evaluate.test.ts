@@ -1,0 +1,106 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { CoingeckoClient } from './coingecko.js'
+import { loadConfig } from './config.js'
+import { Store } from './db.js'
+import { evaluate } from './evaluate.js'
+import { createApp } from './app.js'
+import type { AddressInfo } from 'node:net'
+
+const SKR = 'SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3'
+const NOW = 1_800_000_000_000
+const series = (n: number, start: number) => ({ prices: Array.from({ length: n }, (_, i) => [i, start + i]) }) // mean = start + (n-1)/2
+
+function rig(routes: Record<string, { status: number; body: unknown }>, env: Record<string, string> = {}) {
+  const cfg = loadConfig({ COINGECKO_API_KEY: 'K', ACERVUS_NETWORK: 'mainnet', ...env })
+  const store = new Store(':memory:')
+  const fetchFn = (async (url: string) => {
+    const hit = Object.entries(routes).find(([k]) => url.includes(k))
+    const r = hit ? hit[1] : { status: 500, body: {} }
+    return new Response(JSON.stringify(r.body), { status: r.status })
+  }) as unknown as typeof fetch
+  const cg = new CoingeckoClient({ plan: cfg.cgPlan, apiKey: cfg.cgApiKey, log: store, fetchFn, now: () => NOW })
+  return { cfg, store, cg }
+}
+const solRoutes = (price: number, lastUpdatedSec = NOW / 1000) => ({
+  '/simple/price': { status: 200, body: { solana: { usd: price, last_updated_at: lastUpdatedSec } } },
+  '/market_chart': { status: 200, body: series(30, 100) }, // 30d avg = 114.5
+})
+
+test('default ceiling is the CoinGecko 30-day average; price under it buys', async () => {
+  const { cfg, store, cg } = rig(solRoutes(110))
+  const r = await evaluate({ token: 'SOL', weeklyUsdc: 5 }, cg, cfg, store, NOW)
+  assert.equal(r.ceilingSource, '30d_average'); assert.equal(r.ceilingUsd, 114.5)
+  assert.equal(r.decision.action, 'BUY')
+})
+test('price over the 30-day average skips with the reason', async () => {
+  const { cfg, store, cg } = rig(solRoutes(130))
+  const r = await evaluate({ token: 'SOL', weeklyUsdc: 5 }, cg, cfg, store, NOW)
+  assert.equal(r.decision.action, 'SKIP'); assert.equal(r.decision.reason, 'SOL was $130.00, your ceiling $114.50')
+})
+test('plan ceiling beats the average', async () => {
+  const { cfg, store, cg } = rig(solRoutes(130))
+  const r = await evaluate({ token: 'SOL', weeklyUsdc: 5, ceilingUsd: 140 }, cg, cfg, store, NOW)
+  assert.equal(r.ceilingSource, 'plan'); assert.equal(r.decision.action, 'BUY')
+})
+test('CoinGecko 500 on price: SKIP no fresh price, recorded in history and call log', async () => {
+  const { cfg, store, cg } = rig({ '/simple/price': { status: 500, body: {} } })
+  const r = await evaluate({ token: 'SOL', weeklyUsdc: 5, ceilingUsd: 140 }, cg, cfg, store, NOW)
+  assert.equal(r.decision.code, 'no_price'); assert.equal(r.decision.reason, 'no fresh price')
+  assert.equal((store.decisions() as Array<{ action: string }>)[0]!.action, 'SKIP')
+  assert.equal((store.calls() as Array<{ status: number }>)[0]!.status, 500)
+})
+test('stale last_updated_at (15 min) skips', async () => {
+  const { cfg, store, cg } = rig(solRoutes(100, NOW / 1000 - 900))
+  const r = await evaluate({ token: 'SOL', weeklyUsdc: 5, ceilingUsd: 140 }, cg, cfg, store, NOW)
+  assert.equal(r.decision.code, 'stale_price')
+})
+test('mainnet cap is 5 USDC in code; devnet allows 25', async () => {
+  const m = rig(solRoutes(100)); const r1 = await evaluate({ token: 'SOL', weeklyUsdc: 6, ceilingUsd: 140 }, m.cg, m.cfg, m.store, NOW)
+  assert.equal(r1.decision.code, 'over_cap')
+  const d = rig(solRoutes(100), { ACERVUS_NETWORK: 'devnet' }); const r2 = await evaluate({ token: 'SOL', weeklyUsdc: 25, ceilingUsd: 140 }, d.cg, d.cfg, d.store, NOW)
+  assert.equal(r2.decision.action, 'BUY')
+  const r3 = await evaluate({ token: 'SOL', weeklyUsdc: 26, ceilingUsd: 140 }, d.cg, d.cfg, d.store, NOW)
+  assert.equal(r3.decision.code, 'over_cap')
+})
+test('no key at all: SKIP no fresh price, no fetch', async () => {
+  const cfg = loadConfig({}); const store = new Store(':memory:')
+  let hits = 0
+  const cg = new CoingeckoClient({ plan: cfg.cgPlan, apiKey: cfg.cgApiKey, log: store, fetchFn: (async () => { hits++; return new Response('{}') }) as unknown as typeof fetch })
+  const r = await evaluate({ token: 'SOL', weeklyUsdc: 5, ceilingUsd: 140 }, cg, cfg, store, NOW)
+  assert.equal(r.decision.reason, 'no fresh price'); assert.equal(hits, 0)
+})
+test('SKR: onchain price + pool depth; thin pool refuses, deep pool buys', async () => {
+  const price = { status: 200, body: { data: { attributes: { token_prices: { [SKR]: '0.02' } } } } }
+  const pools = (l: string) => ({ status: 200, body: { data: [{ attributes: { reserve_in_usd: l } }] } })
+  const thin = rig({ '/token_price/': price, '/pools': pools('300') })
+  const a = await evaluate({ token: 'SKR', weeklyUsdc: 5, ceilingUsd: 0.05 }, thin.cg, thin.cfg, thin.store, NOW)
+  assert.equal(a.decision.code, 'thin_pool')
+  const deep = rig({ '/token_price/': price, '/pools': pools('900000') })
+  const b = await evaluate({ token: 'SKR', weeklyUsdc: 5, ceilingUsd: 0.05 }, deep.cg, deep.cfg, deep.store, NOW)
+  assert.equal(b.decision.action, 'BUY')
+})
+test('SKR without a ceiling has no 30-day average: skips, never guesses', async () => {
+  const price = { status: 200, body: { data: { attributes: { token_prices: { [SKR]: '0.02' } } } } }
+  const r = rig({ '/token_price/': price, '/pools': { status: 200, body: { data: [{ attributes: { reserve_in_usd: '900000' } }] } } })
+  const e = await evaluate({ token: 'SKR', weeklyUsdc: 5 }, r.cg, r.cfg, r.store, NOW)
+  assert.equal(e.decision.code, 'no_ceiling'); assert.equal(e.ceilingSource, 'none')
+})
+
+test('HTTP: /api/decide returns the decision + "Data by CoinGecko"; bad input is 400; key never in /api/calls', async () => {
+  const { cfg, store, cg } = rig(solRoutes(100, Date.now() / 1000), { COINGECKO_API_KEY: 'SECRETKEY123' })
+  const srv = createApp(cfg, cg, store).listen(0, '127.0.0.1')
+  await new Promise((r) => srv.once('listening', r))
+  const base = `http://127.0.0.1:${(srv.address() as AddressInfo).port}`
+  try {
+    const ok = await (await fetch(base + '/api/decide', { method: 'POST', body: JSON.stringify({ token: 'SOL', weeklyUsdc: 5, ceilingUsd: 140 }) })).json() as { decision: { action: string }; attribution: { text: string } }
+    assert.equal(ok.decision.action, 'BUY'); assert.equal(ok.attribution.text, 'Data by CoinGecko')
+    assert.equal((await fetch(base + '/api/decide', { method: 'POST', body: JSON.stringify({ token: 'DOGE', weeklyUsdc: 5 }) })).status, 400)
+    assert.equal((await fetch(base + '/api/decide', { method: 'POST', body: '{nope' })).status, 400)
+    assert.equal((await fetch(base + '/api/nothing')).status, 404)
+    const calls = await (await fetch(base + '/api/calls')).text()
+    assert.ok(!calls.includes('SECRETKEY123'))
+    const health = await (await fetch(base + '/api/health')).json() as Record<string, unknown>
+    assert.equal(health.keyConfigured, true); assert.ok(!JSON.stringify(health).includes('SECRETKEY123'))
+  } finally { srv.close() }
+})
