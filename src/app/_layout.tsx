@@ -31,32 +31,44 @@ function AppTabs() {
       }}
     >
       <Tabs.Screen
-        name="(wallet)"
+        name="index"
         options={{
           tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'wallet' : 'wallet-outline'} size={size} />
+            <Ionicons color={color as string} name={focused ? 'calendar' : 'calendar-outline'} size={size} />
           ),
-          title: 'Wallet',
+          title: 'Plan',
         }}
       />
       <Tabs.Screen
-        name="tools"
+        name="heap"
         options={{
           tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'construct' : 'construct-outline'} size={size} />
+            <Ionicons color={color as string} name={focused ? 'layers' : 'layers-outline'} size={size} />
           ),
-          title: 'Tools',
+          title: 'Heap',
         }}
       />
       <Tabs.Screen
-        name="settings"
+        name="history"
         options={{
           tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'settings' : 'settings-outline'} size={size} />
+            <Ionicons color={color as string} name={focused ? 'time' : 'time-outline'} size={size} />
           ),
-          title: 'Settings',
+          title: 'History',
         }}
       />
+      <Tabs.Screen
+        name="about"
+        options={{
+          tabBarIcon: ({ color, focused, size }) => (
+            <Ionicons color={color as string} name={focused ? 'information-circle' : 'information-circle-outline'} size={size} />
+          ),
+          title: 'About',
+        }}
+      />
+      <Tabs.Screen name="wallet" options={{ href: null }} />
+      <Tabs.Screen name="tools" options={{ href: null }} />
+      <Tabs.Screen name="settings" options={{ href: null }} />
     </Tabs>
   )
 }

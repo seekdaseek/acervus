@@ -7,7 +7,9 @@
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ],
       "package": "app.ochinimus.acervus",
       "predictiveBackGestureEnabled": false
     },
@@ -41,7 +43,10 @@
         }
       ],
       "expo-status-bar",
-      "expo-font"
+      "expo-font",
+      "expo-background-task",
+      "expo-notifications",
+      "./plugins/with-local-cleartext.js"
     ],
     "scheme": "acervus",
     "slug": "acervus",
