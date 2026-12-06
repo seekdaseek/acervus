@@ -32,6 +32,8 @@ export interface ClientOpts {
   apiKey: string | undefined
   /** proof-only mirror: CoinGecko's keyless GeckoTerminal API serves the same onchain data at /networks/... (no /onchain prefix, no key) */
   mirror?: 'geckoterminal'
+  /** dev only: call the public api.coingecko.com with no key header (real CoinGecko data, tight rate limit). Never used when a key is set. */
+  keyless?: boolean
   log: CallLog
   fetchFn?: typeof fetch
   now?: () => number
@@ -61,14 +63,15 @@ export class CoingeckoClient {
     const hit = this.cache.get(path)
     if (hit && this.now() - hit.at < this.cacheMs) return hit.value as T
     const mirror = this.o.mirror === 'geckoterminal'
-    if (!mirror && !this.o.apiKey) {
+    const keyless = !this.o.apiKey && this.o.keyless === true
+    if (!mirror && !this.o.apiKey && !keyless) {
       this.o.log.record({ endpoint: path, status: 0, ts: this.now(), note: 'no api key configured' })
       throw new CgError(0, 'COINGECKO_API_KEY not set')
     }
     let res: Response
     try {
-      res = await this.f(mirror ? GT_BASE + path.replace(/^\/onchain/, '') : baseUrl(this.o.plan) + path, {
-        headers: mirror ? { accept: 'application/json' } : { accept: 'application/json', ...authHeader(this.o.plan, this.o.apiKey as string) },
+      res = await this.f(mirror ? GT_BASE + path.replace(/^\/onchain/, '') : (keyless ? baseUrl('demo') : baseUrl(this.o.plan)) + path, {
+        headers: mirror ? { accept: 'application/json' } : { accept: 'application/json', ...(keyless ? {} : authHeader(this.o.plan, this.o.apiKey as string)) },
         signal: AbortSignal.timeout(10_000),
       })
     } catch (e) {

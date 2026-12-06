@@ -6,6 +6,7 @@ export interface Config {
   dbPath: string
   cgPlan: CgPlan
   cgApiKey: string | undefined
+  cgKeyless: boolean
   /** hard per-week cap in USDC enforced in code; mainnet is 5, the app UI may allow up to 25 on devnet */
   maxWeeklyUsdc: number
   /** a quote older than this is stale (brief: >10 min => SKIP "no fresh price") */
@@ -32,6 +33,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     dbPath: env.ACERVUS_DB ?? 'acervus.db',
     cgPlan: plan,
     cgApiKey: env.COINGECKO_API_KEY || undefined,
+    cgKeyless: env.COINGECKO_KEYLESS === '1',
     maxWeeklyUsdc: network === 'mainnet' ? 5 : 25,
     maxPriceAgeMs: 10 * 60_000,
     maxImpactPct: 1,

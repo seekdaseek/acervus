@@ -46,7 +46,8 @@
       "expo-font",
       "expo-background-task",
       "expo-notifications",
-      "./plugins/with-local-cleartext.js"
+      "./plugins/with-local-cleartext.js",
+      "./plugins/with-keep-workmanager.js"
     ],
     "scheme": "acervus",
     "slug": "acervus",
