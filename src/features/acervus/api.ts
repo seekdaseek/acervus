@@ -26,7 +26,7 @@ export interface Plan { id: number; owner: string; token: 'SOL' | 'SKR'; mint: s
 export interface DecisionRow { id: number; ts: number; token: string; action: 'BUY' | 'SKIP'; code: string; reason: string; price_usd: number | null; ceiling_usd: number; weekly_usdc: number; tx_signature: string | null; mode: string | null }
 export interface Heap {
   token: string; weeklyUsdc: number; weeksBought: number; weeksSkipped: number; pulledUsdc: number; stackedToken: number; stackedIsSimulated: boolean
-  avgCostUsd: number | null; currentPriceUsd: number | null; last: DecisionRow | null; nextRunTs: number | null; network: 'devnet' | 'mainnet'; label: string | null; attribution: Attribution
+  avgCostUsd: number | null; currentPriceUsd: number | null; last: DecisionRow | null; nextRunTs: number | null /* unix seconds */; network: 'devnet' | 'mainnet'; label: string | null; attribution: Attribution
 }
 
 export async function api<T>(path: string, init?: { method?: 'GET' | 'POST'; body?: unknown }): Promise<T> {

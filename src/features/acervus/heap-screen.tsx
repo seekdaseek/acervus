@@ -2,11 +2,10 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import * as Linking from 'expo-linking'
 import { Text } from 'react-native'
-import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { api, ApiError } from './api'
 import { signAndSendServerTx } from './sign-and-send'
 import { useAcervus, usePlanQueries } from './use-acervus'
-import { Attrib, Big, Body, Btn, Card, ConnectGate, Notice, Row } from './ui'
+import { Attrib, Big, Body, Btn, Card, ConnectGate, Notice, Page, Row } from './ui'
 import { amt, day, describeDecision, usd } from './format'
 
 export function explorer(sig: string, net?: string, cluster?: string) {
@@ -35,13 +34,13 @@ export function HeapScreen() {
     onError: (e) => setMsg({ tone: 'error', text: e instanceof ApiError ? e.message : e instanceof Error ? e.message : String(e) }),
   })
 
-  if (!owner) return <ShellUiPage><ConnectGate connect={wallet.connect} /></ShellUiPage>
-  if (!plan.data) return <ShellUiPage><Body>No active plan yet. Start one on the Plan tab.</Body></ShellUiPage>
+  if (!owner) return <Page><ConnectGate connect={wallet.connect} /></Page>
+  if (!plan.data) return <Page><Body>No active plan yet. Start one on the Plan tab.</Body></Page>
   const h = heap.data
   const last = h?.last ? describeDecision(h.last) : null
 
   return (
-    <ShellUiPage>
+    <Page>
       {h ? (
         <>
           <Card title="Your heap">
@@ -52,7 +51,7 @@ export function HeapScreen() {
             <Row k={`${h.token} now`} v={usd(h.currentPriceUsd)} />
             <Row k="Weeks bought" v={String(h.weeksBought)} />
             <Row k="Weeks skipped" v={String(h.weeksSkipped)} />
-            <Row k="Next run" v={h.nextRunTs ? day(Math.floor(h.nextRunTs / 1000)) : '—'} />
+            <Row k="Next run" v={h.nextRunTs ? day(h.nextRunTs) : '—'} />
             <Attrib a={h.attribution} />
           </Card>
           <Card title="Last decision">
@@ -69,6 +68,6 @@ export function HeapScreen() {
       <Btn label="Run this week now" busy={run.isPending} onPress={() => run.mutate()} />
       <Btn label="Revoke" variant="danger" busy={revoke.isPending} onPress={() => revoke.mutate()} />
       {msg ? <Notice tone={msg.tone}>{msg.text}</Notice> : null}
-    </ShellUiPage>
+    </Page>
   )
 }

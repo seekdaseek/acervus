@@ -3,11 +3,10 @@ import { useEffect, useState } from 'react'
 import { Pressable, Text, TextInput, View } from 'react-native'
 import { useQuery } from '@tanstack/react-query'
 import * as Linking from 'expo-linking'
-import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { api, ApiError, getQuote, type GrantTx, type Plan } from './api'
 import { signAndSendServerTx } from './sign-and-send'
 import { usePlanQueries, useAcervus } from './use-acervus'
-import { Attrib, Big, Body, Btn, Card, ConnectGate, Notice, Row } from './ui'
+import { Attrib, Big, Body, Btn, Card, ConnectGate, Notice, Page, Row } from './ui'
 import { baseToUi, day, usd } from './format'
 import { ensureNotificationPermission } from './notify'
 import { registerBackgroundCheck } from './background'
@@ -63,11 +62,11 @@ export function PlanScreen() {
     onError: (e) => setMsg({ tone: 'error', text: e instanceof ApiError ? e.message : e instanceof Error ? e.message : String(e) }),
   })
 
-  if (!owner) return <ShellUiPage><ConnectGate connect={wallet.connect} /></ShellUiPage>
+  if (!owner) return <Page><ConnectGate connect={wallet.connect} /></Page>
   const active: Plan | null | undefined = plan.data
 
   return (
-    <ShellUiPage>
+    <Page>
       {mismatch ? <Notice tone="warn">The server runs on {health.data?.network} but the wallet cluster is {cluster.id}. Switch it under Settings, Cluster.</Notice> : null}
       {health.data?.network === 'devnet' ? <Notice tone="info">Devnet mode: no real money. The stable token here is “{health.data.stable.name}”, a devnet test token, never USDC. Buys are pull-only, with no swap.</Notice> : null}
       {health.isError ? <Notice tone="error">Cannot reach the acervus server. Check the server address under About.</Notice> : null}
@@ -77,7 +76,7 @@ export function PlanScreen() {
           <Row k="Token" v={active.token} />
           <Row k="Weekly" v={`${active.weeklyUsdc} ${label}`} />
           <Row k="Ceiling" v={usd(active.ceilingUsd)} />
-          <Row k="Next run" v={active.nextRunTs ? day(Math.floor(active.nextRunTs / 1000)) : '—'} />
+          <Row k="Next run" v={active.nextRunTs ? day(active.nextRunTs) : '—'} />
           <Row k="Ends" v={day(active.expiryTs)} />
           <Body muted>See Heap to run this week now or revoke.</Body>
         </Card>
@@ -120,7 +119,7 @@ export function PlanScreen() {
       {readBack ? <Notice tone="info">{readBack}</Notice> : null}
       {msg ? <Notice tone={msg.tone}>{msg.text}</Notice> : null}
       <Attrib a={quote.data?.attribution} />
-    </ShellUiPage>
+    </Page>
   )
 }
 

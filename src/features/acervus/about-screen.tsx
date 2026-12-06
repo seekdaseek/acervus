@@ -1,15 +1,19 @@
-import { Link } from 'expo-router'
+import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Text, TextInput } from 'react-native'
-import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
-import { Attrib, Body, Btn, Card } from './ui'
+import { TextInput } from 'react-native'
+import { Attrib, Body, Btn, Card, Page } from './ui'
+import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
 import { DEFAULT_API, getApiBase, setApiBase } from './api'
 
 export function AboutScreen() {
   const [url, setUrl] = useState(getApiBase())
   const [saved, setSaved] = useState(false)
+  const qc = useQueryClient()
+  const { cluster, updateClusterUrl } = useAppCluster()
+  const [rpc, setRpc] = useState(cluster.url)
+  const [rpcSaved, setRpcSaved] = useState(false)
   return (
-    <ShellUiPage>
+    <Page>
       <Card title="What is enforced where">
         <Body>On chain, by the Solana Subscriptions program: the weekly cap, the end date, and that only the acervus server can pull, never more than one weekly amount per period. Over-cap pulls are refused by the program (error 0x190).</Body>
         <Body>By our server, not the chain: the price gate. Each week it reads the CoinGecko price and pulls only if the price is under your ceiling. A skip is never an on-chain event.</Body>
@@ -26,11 +30,12 @@ export function AboutScreen() {
         <Body muted>Server address (default {DEFAULT_API})</Body>
         <TextInput value={url} onChangeText={(s) => { setUrl(s); setSaved(false) }} autoCapitalize="none" autoCorrect={false}
           className="rounded-xl border border-neutral-300 px-3 py-2 text-base text-neutral-900 dark:border-neutral-700 dark:text-neutral-50" />
-        <Btn label={saved ? 'Saved' : 'Save server address'} variant="outline" onPress={() => { setApiBase(url === DEFAULT_API ? '' : url); setSaved(true) }} />
-        <Link href="/settings/cluster"><Text className="text-blue-600 underline dark:text-blue-400">Cluster settings</Text></Link>
-        <Link href="/wallet"><Text className="text-blue-600 underline dark:text-blue-400">Wallet</Text></Link>
-        <Link href="/tools"><Text className="text-blue-600 underline dark:text-blue-400">Wallet tools</Text></Link>
+        <Btn label={saved ? 'Saved' : 'Save server address'} variant="outline" onPress={() => { setApiBase(url === DEFAULT_API ? '' : url); setSaved(true); void qc.invalidateQueries() }} />
+        <Body muted>Solana RPC for the {cluster.id} cluster (the server must run on the same network)</Body>
+        <TextInput value={rpc} onChangeText={(x) => { setRpc(x); setRpcSaved(false) }} autoCapitalize="none" autoCorrect={false}
+          className="rounded-xl border border-neutral-300 px-3 py-2 text-base text-neutral-900 dark:border-neutral-700 dark:text-neutral-50" />
+        <Btn label={rpcSaved ? 'Saved' : 'Save RPC address'} variant="outline" onPress={() => { updateClusterUrl(cluster.id, rpc.trim()); setRpcSaved(true) }} />
       </Card>
-    </ShellUiPage>
+    </Page>
   )
 }

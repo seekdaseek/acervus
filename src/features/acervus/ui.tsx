@@ -52,3 +52,16 @@ export const Btn = (p: { label: string; onPress: () => void; busy?: boolean; var
     <Button.Label>{p.busy ? 'Working…' : p.label}</Button.Label>
   </Button>
 )
+
+import { ScrollView } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+
+/** The four screens have no navigation header, so keep content clear of the status bar. */
+export function Page({ children }: PropsWithChildren) {
+  const insets = useSafeAreaInsets()
+  return (
+    <ScrollView className="flex-1 bg-white dark:bg-black" contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: 16, paddingBottom: 24, gap: 16 }} keyboardShouldPersistTaps="handled">
+      {children}
+    </ScrollView>
+  )
+}

@@ -84,3 +84,13 @@
 - Server: COINGECKO_KEYLESS=1 (dev only) calls the public api.coingecko.com with no key. Real data: SOL $60.92, 30-day avg $73.56 at 14:09Z. SKR quote needs the onchain endpoint, which needs a key: UNTESTED.
 - Release build 1 (APK 84 MB) installed on emulator: crashed at start, `NoSuchMethodException: androidx.work.impl.WorkDatabase_Impl.<init>` = R8 stripped WorkManager's Room class. Fix: plugins/with-keep-workmanager.js (keep rules). Rebuild 2 running (prebuild wipes android/, so full rebuild).
 - Local proof stack: solana-test-validator with De1eg... cloned, test mint + faucet keypair in scratchpad (not in repo), server :8787 devnet mode, adb reverse 8787/8899.
+
+## 2026-12-06 Step 4 emulator proof (observed)
+Stack: local validator (De1eg... cloned), server :8787 devnet mode + COINGECKO_KEYLESS=1, emulator acervus34, fakewallet, adb reverse 8787/8899, release APK build 3.
+- Get test funds: banner "Sent 25 tUSD (a devnet test token, not USDC) and 0.02 devnet SOL". docs/screens/step4-emulator-plan-faucet.png
+- Approve once: fakewallet sign sheet, grant landed; app shows "Read back from chain after signing: delegatedAmount = 40" (5 x 8 weeks). docs/screens/step4-emulator-grant-readback.png
+- Run this week now: BUY pulled 5 tUSD, "SOL was $62.15, under your ceiling $73.59. DEVNET: PULL ONLY, NO SWAP", tx link, would-be stack 0.0805 SOL. A local notification fired (status bar). step4-emulator-heap-run-now.png
+- Second run: SKIP "already pulled this week: the program allows one weekly amount per period". step4-emulator-history.png
+- Revoke: fakewallet sign, Heap shows "No active plan" (server confirmed the delegation was gone before closing the plan). step4-emulator-after-revoke.png
+- Bugs found and fixed on the way: R8 stripped WorkManager (startup crash), content under status bar, hidden Cluster route unreachable (RPC field in About), nextRunTs shown as 1970 (seconds vs ms).
+- Seeker: APK installed and launched (dark theme). Not signed there: the Seeker cannot sign the local-validator chain, and real devnet needs the test mint (his step). SKR quote: UNTESTED (needs a CoinGecko key). Widget render on a home screen: UNTESTED (module built, not placed). Background task firing: UNTESTED.

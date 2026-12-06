@@ -1,7 +1,6 @@
 import * as Linking from 'expo-linking'
 import { Text, View } from 'react-native'
-import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
-import { Attrib, Body, Card, ConnectGate } from './ui'
+import { Attrib, Body, Card, ConnectGate, Page } from './ui'
 import { useAcervus, usePlanQueries } from './use-acervus'
 import { describeDecision, when } from './format'
 import { explorer } from './heap-screen'
@@ -9,10 +8,10 @@ import { explorer } from './heap-screen'
 export function HistoryScreen() {
   const { wallet, owner, net, cluster } = useAcervus()
   const { history, plan } = usePlanQueries(owner)
-  if (!owner) return <ShellUiPage><ConnectGate connect={wallet.connect} /></ShellUiPage>
+  if (!owner) return <Page><ConnectGate connect={wallet.connect} /></Page>
   const rows = history.data?.decisions ?? []
   return (
-    <ShellUiPage>
+    <Page>
       {!plan.data ? <Body muted>No plan yet.</Body> : rows.length === 0 ? <Body muted>No decisions yet. The first one lands when the week's run happens, or press “Run this week now” on Heap.</Body> : null}
       {rows.map((d) => {
         const t = describeDecision(d)
@@ -26,6 +25,6 @@ export function HistoryScreen() {
         )
       })}
       <Attrib a={history.data?.attribution} />
-    </ShellUiPage>
+    </Page>
   )
 }
