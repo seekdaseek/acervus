@@ -29,3 +29,4 @@
 - Connect Wallet -> fakewallet "AUTHORIZE DAPP" (Status: Verification failed is expected: template has no assetlinks/identity URI proof) -> AUTHORIZE -> app shows "fakewallet account 0" 45okGK...J4W9Kz on Devnet. Tools > Sign Message -> fakewallet SIGN MESSAGE(S) -> AUTHORIZE -> app shows "Message signed". Screens: docs/screens/step1-emu-*.png.
 - Emulator killed and `gradlew --stop` run afterward (memory rule).
 - Seeker: picker still open waiting for him (not tapped by me). Connect+sign on Seed Vault UNTESTED.
+- Seeker: the unattended picker timed out ("Could not connect wallet: TimeoutException id=1", step1-seeker-now.png). Needs him to tap Connect, pick DAPP, approve within the timeout.
