@@ -13,3 +13,13 @@
 - Root cause of growth: cron `0 19 * * * ~/pull-backups.sh` (rsync of VPS /opt/backups, last 7 days, then ~/prune-backups.py --apply --thin). Retention existed but its regex only matched `-YYYYMMDD.db|jsonl.gz`, so the sounding dumps (`sounding-YYYY-MM-DD.db`, 560 MB each, 42 files) and other plain .db were never pruned; also KEEP=7 of ~1 GB daily series. Fix: ~/prune-backups.py regex now accepts YYYY-MM-DD and plain .db (diff shown in chat; original at scratchpad prune-backups.py.orig). Regex tested positive on 3 names; ran once with --apply --thin: 0 files left to delete.
 - Emulator: cmdline-tools 14742923 (sha256 ed304c5e...), emulator, system-images;android-34;google_apis;arm64-v8a installed into /Volumes/D/Android-sdk; AVD acervus34 created.
 - fakewallet: built from solana-mobile/mobile-wallet-adapter @738110b, `:fakewallet:assembleDebug` OK -> android/fakewallet/build/outputs/apk/v1/debug/fakewallet-v1-debug.apk (/Volumes/D/longtail/_tools/).
+
+## Dec 6 2026 — Docker VM death + rules
+- 12:11:20Z (14:11 local) Docker Desktop log: "the Docker Desktop VM stopped unexpectedly: the virtualization process exited without being asked to"; ~4 min after the release Gradle build started. At 14:13 local swap was 7.4 of 8 GB used, VM memory 2560 MiB. Docker recovered itself: VM restarted 12:14:18Z, mawari-node Up (healthy) since 12:15:03Z, restart policy already unless-stopped (not changed), heartbeat + auto-claim OK in logs. tessera-proof-server also Up. Cause = memory pressure is the likely one (swap nearly full), NOT proven: no jetsam line found in `log show`.
+- RULE: run `./gradlew --stop` (and kill the Kotlin daemon) after each Android build; never run the emulator and Docker at full load at the same time; builds use --no-daemon.
+- ~/pull-backups.sh now prunes BEFORE rsync (set -e used to skip the prune when rsync died on a full disk). Original in scratchpad pull-backups.sh.orig.
+
+## Dec 6 2026 — Step 1: Seeker
+- Release APK (template, untouched app code): `expo prebuild -p android` + `gradlew --no-daemon assembleRelease -PreactNativeArchitectures=arm64-v8a`, 30m56s, 46.6 MB, package com.anonymous.expo_kit_wallet (placeholder id, to be renamed). android/ is gitignored by the template.
+- Installed on the Seeker (adb SM02E4060327059): launches, Wallet tab + Connect Wallet (cluster Devnet). Tapping Connect opens the Seed Vault wallet picker (dapp2, DAPP, ochinimus.skr). Screenshots: step1-seeker-launch.png, step1-seeker-connect.png.
+- NOT yet done: wallet pick + authorize + sign on the Seeker (his hands; ochinimus.skr is cj7 treasury, brief says never use it; DAPP = natX test), emulator boot + fakewallet connect/sign.
