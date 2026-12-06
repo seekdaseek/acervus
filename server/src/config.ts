@@ -12,6 +12,13 @@ export interface Config {
   maxPriceAgeMs: number
   /** SKR is refused when the weekly amount moves the pool by more than this (percent) */
   maxImpactPct: number
+  network: 'devnet' | 'mainnet'
+  /** RPC for the faucet's chain calls (devnet only) */
+  rpcUrl: string
+  /** 'acervus test dollar' (tUSD) mint on devnet; public address, safe in env */
+  tusdMint: string | undefined
+  /** JSON array of 64 secret-key bytes: the tUSD mint authority. Lives in server/.env only, never logged. */
+  faucetKeypair: string | undefined
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -26,5 +33,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     maxWeeklyUsdc: network === 'mainnet' ? 5 : 25,
     maxPriceAgeMs: 10 * 60_000,
     maxImpactPct: 1,
+    network: network === 'mainnet' ? 'mainnet' : 'devnet',
+    rpcUrl: env.SOLANA_RPC_URL ?? 'https://api.devnet.solana.com',
+    tusdMint: env.TUSD_MINT || undefined,
+    faucetKeypair: env.FAUCET_KEYPAIR || undefined,
   }
 }

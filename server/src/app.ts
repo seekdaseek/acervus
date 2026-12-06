@@ -4,6 +4,9 @@ import { ATTRIBUTION, CoingeckoClient, TOKENS, type TokenSymbol } from './coinge
 import type { Config } from './config.js'
 import type { Store } from './db.js'
 import { evaluate } from './evaluate.js'
+import { TUSD, type Faucet } from './faucet.js'
+
+export const MAINNET_USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
 
 const json = (res: import('node:http').ServerResponse, code: number, body: unknown) => {
   res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' })
@@ -21,12 +24,21 @@ async function readBody(req: IncomingMessage): Promise<unknown> {
 }
 const isToken = (t: unknown): t is TokenSymbol => typeof t === 'string' && Object.hasOwn(TOKENS, t)
 
-export function createApp(cfg: Config, cg: CoingeckoClient, store: Store): Server {
+export function createApp(cfg: Config, cg: CoingeckoClient, store: Store, faucet?: Faucet): Server {
   return createServer(async (req, res) => {
     try {
       const url = new URL(req.url ?? '/', 'http://x')
       if (req.method === 'GET' && url.pathname === '/api/health') {
-        return json(res, 200, { ok: true, plan: cfg.cgPlan, keyConfigured: Boolean(cfg.cgApiKey), maxWeeklyUsdc: cfg.maxWeeklyUsdc, attribution: ATTRIBUTION })
+        const devnetMode = cfg.network === 'devnet'
+        return json(res, 200, {
+          ok: true, plan: cfg.cgPlan, keyConfigured: Boolean(cfg.cgApiKey), maxWeeklyUsdc: cfg.maxWeeklyUsdc, attribution: ATTRIBUTION,
+          network: cfg.network,
+          // the stable token the plan is paid in: real USDC on mainnet, our own test token on devnet (never called USDC there)
+          stable: devnetMode
+            ? { symbol: TUSD.symbol, name: TUSD.name, label: TUSD.label, decimals: TUSD.decimals, mint: cfg.tusdMint ?? null }
+            : { symbol: 'USDC', name: 'USD Coin', label: 'USDC', decimals: 6, mint: MAINNET_USDC },
+          faucet: devnetMode && Boolean(cfg.tusdMint && cfg.faucetKeypair),
+        })
       }
       if (req.method === 'GET' && url.pathname === '/api/quote') {
         const token = url.searchParams.get('token') ?? 'SOL'
@@ -50,6 +62,16 @@ export function createApp(cfg: Config, cg: CoingeckoClient, store: Store): Serve
         if (b.ceilingUsd !== undefined && typeof b.ceilingUsd !== 'number') return json(res, 400, { error: 'ceilingUsd must be a number' })
         const r = await evaluate({ token: b.token, weeklyUsdc: b.weeklyUsdc, ceilingUsd: b.ceilingUsd as number | undefined }, cg, cfg, store)
         return json(res, 200, r)
+      }
+      if (req.method === 'POST' && url.pathname === '/api/faucet') {
+        if (!faucet) return json(res, 404, { error: 'not found' })
+        const b = (await readBody(req)) as { wallet?: unknown }
+        // behind the Cloudflare tunnel the client address is in cf-connecting-ip; the socket address is the tunnel's
+        const ip = String(req.headers['cf-connecting-ip'] ?? req.socket.remoteAddress ?? 'unknown')
+        const r = await faucet.claim(b.wallet, ip)
+        if (r.ok) return json(res, 200, r)
+        const status = r.code === 'bad_wallet' ? 400 : r.code === 'disabled' ? 404 : r.code === 'send_failed' ? 502 : 429
+        return json(res, status, r)
       }
       if (req.method === 'GET' && url.pathname === '/api/history') return json(res, 200, { decisions: store.decisions(), attribution: ATTRIBUTION })
       if (req.method === 'GET' && url.pathname === '/api/calls') return json(res, 200, { calls: store.calls() })

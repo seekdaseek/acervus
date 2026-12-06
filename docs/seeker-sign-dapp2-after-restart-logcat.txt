@@ -1,0 +1,9 @@
+# Seeker sign (after restart): acervus Sign Message, dapp2, mainnet, 2026-12-06 15:44 local - SUCCESS
+12-06 15:42:51.690 D/SolanaMobileWalletAdapterModule( 7417): invoke `authorize` with params {"identity":{"uri":"acervus://acervus","name":"acervus"},"chain":"solana:mainnet"}
+12-06 15:42:53.766 D/ml0     ( 5891): Authorize request completed successfully; issued auth: AuthRecord{id=810, identity=IdentityRecord{id=69, name='acervus', uri=acervus://acervus, relativeIconUri=}, accounts=[AccountRecord{label=dapp2, pu
+12-06 15:42:53.773 D/xr5     ( 5891): Responding with result for id=1
+12-06 15:44:25.053 D/SolanaMobileWalletAdapterModule( 7417): invoke `authorize` with params {"identity":{"uri":"acervus://acervus","name":"acervus"},"chain":"solana:mainnet","auth_token":"<redacted>"}
+12-06 15:44:25.064 D/xr5     ( 5891): Responding with result for id=1
+12-06 15:44:25.083 D/SolanaMobileWalletAdapterModule( 7417): invoke `sign_messages` with params {"payloads":["SGVsbG8gU29sYW5hIQ=="],"addresses":["SWQ3ocmWQUSSoiw/8DecC+vx2+Q4lvNNBQQMJeBfxqg="]}
+12-06 15:44:31.910 D/SeedVaultService( 1841): actionSignTransaction: Calling into the JNI
+12-06 15:44:32.987 D/xr5     ( 5891): Responding with result for id=2

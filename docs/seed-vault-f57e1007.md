@@ -1,6 +1,6 @@
 # Seed Vault signing failure `0xf57e1007` on the Seeker (2026-12-06)
 
-Status: OPEN. Seeker device proof of connect+sign is pending a Seed Vault fix. The app itself is not the cause (see "What this rules out").
+Status: CLEARED by restarting the Seeker (2026-12-06 ~15:42 local). Root cause UNKNOWN. Workaround: restart the Seeker. All earlier failures, times and versions below are kept as observed. The app itself was never the cause (see "What this rules out").
 
 ## Failure table (all on the same Seeker, all observed in logcat, 2026-12-06)
 
@@ -55,12 +55,20 @@ Excerpts live in this repo:
 - `docs/seeker-sign-dapp2-test-logcat.txt` (row c)
 - Screens: `docs/screens/test-m-*.png`, `docs/screens/test-c-*.png`
 
-## Next
+## Resolution (2026-12-06)
 
-1. User restarts the Seeker; acervus Sign Message with natX is retried once and the result is appended below.
-2. If it still fails, the user checks the dApp Store for a Seed Vault Wallet update past 1.23.0. No wallet or Seed Vault setting is changed by the assistant.
-3. Meanwhile acervus is proven on an Android emulator with a non-Seed-Vault MWA wallet (fakewallet), and the README says the Seeker device proof is pending.
+After the user restarted the Seeker (uptime 3 min at 15:45), the failure cleared. Same app build, same accounts, same chain (`solana:mainnet`), same Seed Vault versions as before the restart:
 
-## Retest log
+| Time (local) | App | Account | Chain | Result | Evidence |
+|---|---|---|---|---|---|
+| 15:44 | acervus Sign Message | dapp2 | mainnet | **SUCCESS** ("Message signed") | `docs/seeker-sign-dapp2-after-restart-logcat.txt`, `docs/screens/step1-dapp2-signed-after-restart.png` |
+| 15:46 | acervus Sign Message | natX (DAPP) | mainnet | **SUCCESS** ("Message signed") | `docs/seeker-sign-natx-after-restart-logcat.txt`, `docs/screens/step1-natx-signed.png` |
 
-(none yet)
+In both successful runs `actionSignTransaction` is followed by `Responding with result for id=2` and there is no `f57e1007` line (`grep -c f57e` on the excerpts is 0).
+
+What this means:
+- The Seed Vault Wallet 1.23.0 update (2026-11-29) is no longer a good suspect: the same version signs after a restart. A stuck trusted-app (TA) state that a restart clears fits the evidence better, but that is a guess. Root cause unknown.
+- Not retested after the restart: nuntius, and acervus on devnet.
+- The `attempts_left 255` field never changed during the failures.
+
+Workaround for users and judges: if Seed Vault signing hangs on Approve or times out, restart the Seeker, then retry.

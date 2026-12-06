@@ -11,6 +11,9 @@ Node 22.13+ / TypeScript, no native deps (SQLite is `node:sqlite`). The app talk
 | `ACERVUS_NETWORK` | `devnet` | `mainnet` hard-limits the weekly amount to 5 USDC in code; devnet allows up to 25 |
 | `PORT` | `3046` | listens on 127.0.0.1 only |
 | `ACERVUS_DB` | `acervus.db` | SQLite file: CoinGecko call log + decision history |
+| `SOLANA_RPC_URL` | `https://api.devnet.solana.com` | RPC for the devnet faucet |
+| `TUSD_MINT` | unset | devnet "acervus test dollar" (tUSD, 6 decimals) mint address (public). Unset = faucet off |
+| `FAUCET_KEYPAIR` | unset | JSON array of 64 secret-key bytes, the tUSD mint authority. `.env` only, never logged or returned. Unset = faucet off |
 
 ## Run and test
 

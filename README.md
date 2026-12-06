@@ -1,3 +1,16 @@
+# acervus
+
+Price-aware stacking on Seeker: one Seed Vault signature grants a capped weekly allowance, and an executor buys SOL (or SKR) each week only if the CoinGecko price is under your ceiling. Work in progress for the Long Tail hackathon (Seeker track); the full README (setup, `.env.example`, "How CoinGecko API is used", "How Solana Mobile is used", screenshots, APK link, "What came from earlier work") is written in Step 6. The Expo template text below is the untouched starting point.
+
+## Status of device proof
+
+- Mobile Wallet Adapter connect + sign: proven on an Android emulator with a non-Seed-Vault MWA wallet (fakewallet) and on a Solana Seeker (Seed Vault, accounts natX and dapp2, Sign Message, 2026-12-06 15:44-15:46 local; screenshots and logcat in `docs/`).
+- Seeker device proof of the grant/pull/revoke flow in the finished app: pending (Step 4 onward). Until it lands, this README says so; the on-chain flow is proven on a local validator (`server/README.md`).
+
+## Troubleshooting
+
+- **Seed Vault signing times out or the Approve button stays on screen** (log line `sign_transaction returned error f57e1007` from the Seed Vault trusted app): restart the Seeker, then retry. We hit this on 2026-12-06 with several apps and accounts; a restart cleared it. Details, versions and logs: [docs/seed-vault-f57e1007.md](docs/seed-vault-f57e1007.md). Root cause unknown.
+
 # expo-kit-wallet
 
 This is an [Expo](https://expo.dev) development-client app template for Solana Mobile wallets. It uses
