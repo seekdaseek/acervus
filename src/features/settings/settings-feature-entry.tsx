@@ -11,7 +11,7 @@ import packageJson from '../../../package.json'
 
 export function SettingsFeatureEntry() {
   const { tintColor } = useTheme()
-  const appName = Constants.expoConfig?.name ?? 'Expo Kit Wallet'
+  const appName = Constants.expoConfig?.name ?? 'acervus'
   const appVersion = packageJson.version
 
   return (

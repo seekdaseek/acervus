@@ -10,7 +10,7 @@ import { ClusterProvider, useAppCluster } from '@/features/cluster/data-access/c
 import { createClusterProps } from '@/features/cluster/data-access/create-cluster-props'
 import { ShellUiThemeStatusBar } from '@/features/shell/ui/shell-ui-theme-status-bar'
 
-const identity: AppIdentity = { name: 'Expo Kit Wallet', uri: 'expo-kit-wallet://expo-kit-wallet' }
+const identity: AppIdentity = { name: 'acervus', uri: 'acervus://acervus' }
 const queryClient = new QueryClient()
 const clusterConfig = createClusterProps()
 

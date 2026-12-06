@@ -8,7 +8,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
-      "package": "com.anonymous.expo_kit_wallet",
+      "package": "app.ochinimus.acervus",
       "predictiveBackGestureEnabled": false
     },
     "experiments": {
@@ -19,7 +19,7 @@
     "ios": {
       "icon": "./assets/expo.icon"
     },
-    "name": "Expo Kit Wallet",
+    "name": "acervus",
     "orientation": "portrait",
     "plugins": [
       [
@@ -43,8 +43,8 @@
       "expo-status-bar",
       "expo-font"
     ],
-    "scheme": "expo-kit-wallet",
-    "slug": "expo-kit-wallet",
+    "scheme": "acervus",
+    "slug": "acervus",
     "userInterfaceStyle": "automatic",
     "web": {
       "favicon": "./assets/images/favicon.png",
