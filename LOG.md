@@ -100,3 +100,11 @@ Changed (commit 95163ef + this one): server/src/chain/swap.ts (pull + Jupiter in
 Ran: `npm test` 87 tests, 83 pass, 0 fail, 4 skipped (localnet). `node dist/tools/simulate-swap.js H8sMJ... 5` against mainnet: simulation OK, 5 USDC -> 80,842,628 lamports wSOL quoted, simulated gain equals the quote, 56,341 CU, 519 bytes; nothing sent. `node scripts/backtest.ts`: numbers in docs/RESULTS.md.
 Program minimum period: 1 second (create_recurring_delegation.rs: period_length_s > 0, max 365 days; per nuntius BIBLE.md line 305). Our own floor is 300 s because the program resets the period lazily on each pull.
 UNTESTED: the pull+swap transaction as one unit on mainnet (no delegation exists there, no funds); a real Jupiter swap send; the app's labels still say "week" when ACERVUS_PERIOD_S is shortened; SKR quote (needs a CoinGecko key).
+
+## Devnet live plan started (2026-12-07 ~00:08 Chisinau / 22:08 UTC Dec 6)
+Server: https://acervus.ochinimus.app (VPS /opt/acervus, PM2 acervus + acervus-tunnel, tunnel 4b9b93da, port 3046), devnet, ACERVUS_PERIOD_S=21600, keyless CoinGecko. tUSD mint DF5ByiAg86BX1bGFch4wZpRqyxUSmJctbaWnKGAaRURT (create tx 4koJ6AMF...), authority/executor = throwaway key on the box only.
+natX plan: 0.5 tUSD per 6 h, 36 periods, ceiling $73.58 (30-day average), ends 2026-12-16. Grant tx 5gzyQ6FkPHiV... finalized on devnet (getSignatureStatuses). App read back delegatedAmount = 18.
+First run (manual run-now): BUY, SOL $61.48 under ceiling $73.58, pull tx 5pig6hht5BNYRmyAx... finalized, err null.
+Scheduler: in-process runDue every 10 min (periodS < 1 day); a plan runs when 6 h minus 36 min have passed since its last decision. Restart-safe (state in sqlite).
+Changes: app cluster follows server network (5ad8fca); scheduler tick 10 min.
+UNTESTED: a scheduled (not manual) run; labels still say "week".

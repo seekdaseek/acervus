@@ -14,7 +14,8 @@ const planner = await buildPlanner(cfg, cg, store, createSolanaRpc(cfg.rpcUrl), 
 createApp(cfg, cg, store, faucet, planner).listen(cfg.port, '127.0.0.1', () => console.log(`acervus server on 127.0.0.1:${cfg.port} plan=${cfg.cgPlan} key=${cfg.cgApiKey ? 'set' : 'MISSING'} network=${cfg.network}`))
 
 if (planner) {
-  // weekly job: hourly check, a plan runs once its 7 days are up (planner.runDue is idempotent)
+  // scheduler: a plan runs once its period is up (planner.runDue is idempotent)
   const tick = () => planner.runDue().then((r) => r.length && console.log('runDue', JSON.stringify(r))).catch((e) => console.error('runDue failed', e instanceof Error ? e.message : e))
-  setInterval(tick, 3_600_000).unref()
+  // check every 10 minutes when the period is short, hourly for a week; runDue only runs a plan that is actually due
+  setInterval(tick, cfg.periodS < 86_400 ? 600_000 : 3_600_000).unref()
 }
