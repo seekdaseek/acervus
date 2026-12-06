@@ -1,0 +1,9 @@
+# Seeker sign test (c): acervus Sign Message, dapp2, mainnet, 2026-12-06 15:36-15:38 local
+12-06 15:36:59.672 D/SolanaMobileWalletAdapterModule( 7217): invoke `authorize` with params {"identity":{"uri":"acervus://acervus","name":"acervus"},"chain":"solana:mainnet","auth_token":"<redacted>"}
+12-06 15:36:59.713 D/SolanaMobileWalletAdapterModule( 7217): invoke `sign_messages` with params {"payloads":["SGVsbG8gU29sYW5hIQ=="],"addresses":["SWQ3ocmWQUSSoiw/8DecC+vx2+Q4lvNNBQQMJeBfxqg="]}
+12-06 15:38:25.173 D/SeedVaultService( 1946): signConfirmation: Calling into the JNI
+12-06 15:38:29.478 D/SeedVaultService( 1946): actionSignTransaction: Calling into the JNI
+12-06 15:38:29.814 E/SVCA    ( 1946): sign_transaction invoke failed with ret: 0xf57e1007 origin: 4 (TA)
+12-06 15:38:29.814 E/SV_CA_GLUELAYER( 1946): Java_com_android_server_SeedVaultService_sv_1glue_1sign_1transaction: sign_transaction returned error f57e1007, attempts_left 255
+12-06 15:38:29.814 E/SeedVaultService( 1946): Could not get signed transaction from JNI/TA!
+12-06 15:38:29.815 E/SeedVault-AuthorizeActivity(18116): actionSignTransaction result empty. Something went wrong

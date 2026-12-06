@@ -66,3 +66,9 @@
 - Account used: which card was picked is NOT in logcat; the user reported only the failure (natX was requested; unconfirmed).
 - Conclusion so far: the same app that signed on mainnet Sep 22 now fails with the same TA error as acervus => not an acervus bug, not a chain issue. Points at Seed Vault side (Seed Vault Wallet 1.23.0 updated 2026-11-29 is the main suspect). No MWA lib diff needed.
 - Evidence: docs/seeker-sign-nuntius-test-logcat.txt.
+
+## 2026-12-06 Seeker sign: item (iii)(c) acervus, dapp2
+- Disconnected natX in acervus, reconnected picking dapp2 (5wVPtZ...cToMPm; sign payload address decodes to it), cluster Mainnet. Connect gave no approve prompt (app already authorized). Sign Message -> Seed Vault Verify/Approve for dapp2 -> user approved.
+- Result: FAIL, identical: SVCA sign_transaction ret 0xf57e1007 origin 4 (TA), attempts_left 255, "actionSignTransaction result empty"; app TimeoutException id=2.
+- Table: a nuntius natX? FAIL f57e1007 | b acervus natX mainnet FAIL f57e1007 | b' acervus natX devnet FAIL f57e1007 | c acervus dapp2 mainnet FAIL f57e1007.
+- Both-fail rule: STOP. No wallet/Seed Vault setting changed. Suspect Seed Vault Wallet 1.23.0 (updated 2026-11-29); judge-path decision needed.
