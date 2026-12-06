@@ -1,0 +1,429 @@
+{
+  "asOf": "2026-12-06",
+  "weeks": 48,
+  "bought": 24,
+  "skipped": 24,
+  "plain": {
+    "spentUsd": 240,
+    "sol": 2.7131,
+    "avgCostUsd": 88.46,
+    "valueNowUsd": 167.77
+  },
+  "rule": {
+    "spentUsd": 120,
+    "sol": 1.4416,
+    "avgCostUsd": 83.24,
+    "valueNowUsd": 89.14
+  },
+  "avgCostDiffPct": -5.9,
+  "skippedWeeksThatGainedWithin4w": [
+    {
+      "date": "2026-04-14",
+      "price": 86.64,
+      "avg30": 85.81,
+      "price4w": 97.25,
+      "gainPct": 12.3
+    },
+    {
+      "date": "2026-04-21",
+      "price": 85.29,
+      "avg30": 84.55,
+      "price4w": 85.32,
+      "gainPct": 0
+    },
+    {
+      "date": "2026-04-28",
+      "price": 84.81,
+      "avg30": 84.09,
+      "price4w": 84.98,
+      "gainPct": 0.2
+    },
+    {
+      "date": "2026-07-14",
+      "price": 74.93,
+      "avg30": 74.56,
+      "price4w": 75.92,
+      "gainPct": 1.3
+    },
+    {
+      "date": "2026-08-11",
+      "price": 75.92,
+      "avg30": 75.14,
+      "price4w": 103.77,
+      "gainPct": 36.7
+    },
+    {
+      "date": "2026-08-18",
+      "price": 75.97,
+      "avg30": 74.98,
+      "price4w": 102.51,
+      "gainPct": 34.9
+    },
+    {
+      "date": "2026-08-25",
+      "price": 98.87,
+      "avg30": 77.43,
+      "price4w": 118.87,
+      "gainPct": 20.2
+    },
+    {
+      "date": "2026-09-01",
+      "price": 103.01,
+      "avg30": 84.04,
+      "price4w": 118.82,
+      "gainPct": 15.3
+    },
+    {
+      "date": "2026-09-08",
+      "price": 103.77,
+      "avg30": 90.91,
+      "price4w": 120.76,
+      "gainPct": 16.4
+    },
+    {
+      "date": "2026-09-15",
+      "price": 102.51,
+      "avg30": 96.89,
+      "price4w": 105.64,
+      "gainPct": 3
+    }
+  ],
+  "rows": [
+    {
+      "date": "2026-01-06",
+      "price": 138,
+      "avg30": 128.15,
+      "action": "SKIP",
+      "price4w": 104.39
+    },
+    {
+      "date": "2026-01-13",
+      "price": 139.07,
+      "avg30": 128.95,
+      "action": "SKIP",
+      "price4w": 86.8
+    },
+    {
+      "date": "2026-01-20",
+      "price": 133.41,
+      "avg30": 132.6,
+      "action": "SKIP",
+      "price4w": 86.58
+    },
+    {
+      "date": "2026-01-27",
+      "price": 124.19,
+      "avg30": 133.43,
+      "action": "BUY",
+      "price4w": 78.27
+    },
+    {
+      "date": "2026-02-03",
+      "price": 104.39,
+      "avg30": 131.32,
+      "action": "BUY",
+      "price4w": 86.75
+    },
+    {
+      "date": "2026-02-10",
+      "price": 86.8,
+      "avg30": 120.56,
+      "action": "BUY",
+      "price4w": 85.02
+    },
+    {
+      "date": "2026-02-17",
+      "price": 86.58,
+      "avg30": 107,
+      "action": "BUY",
+      "price4w": 95.89
+    },
+    {
+      "date": "2026-02-24",
+      "price": 78.27,
+      "avg30": 95.7,
+      "action": "BUY",
+      "price4w": 91.62
+    },
+    {
+      "date": "2026-03-03",
+      "price": 86.75,
+      "avg30": 86.5,
+      "action": "SKIP",
+      "price4w": 82.45
+    },
+    {
+      "date": "2026-03-10",
+      "price": 85.02,
+      "avg30": 84.44,
+      "action": "SKIP",
+      "price4w": 80.14
+    },
+    {
+      "date": "2026-03-17",
+      "price": 95.89,
+      "avg30": 85.32,
+      "action": "SKIP",
+      "price4w": 86.64
+    },
+    {
+      "date": "2026-03-24",
+      "price": 91.62,
+      "avg30": 86.58,
+      "action": "SKIP",
+      "price4w": 85.29
+    },
+    {
+      "date": "2026-03-31",
+      "price": 82.45,
+      "avg30": 87.56,
+      "action": "BUY",
+      "price4w": 84.81
+    },
+    {
+      "date": "2026-04-07",
+      "price": 80.14,
+      "avg30": 86.32,
+      "action": "BUY",
+      "price4w": 84.08
+    },
+    {
+      "date": "2026-04-14",
+      "price": 86.64,
+      "avg30": 85.81,
+      "action": "SKIP",
+      "price4w": 97.25
+    },
+    {
+      "date": "2026-04-21",
+      "price": 85.29,
+      "avg30": 84.55,
+      "action": "SKIP",
+      "price4w": 85.32
+    },
+    {
+      "date": "2026-04-28",
+      "price": 84.81,
+      "avg30": 84.09,
+      "action": "SKIP",
+      "price4w": 84.98
+    },
+    {
+      "date": "2026-05-05",
+      "price": 84.08,
+      "avg30": 84.66,
+      "action": "BUY",
+      "price4w": 81.16
+    },
+    {
+      "date": "2026-05-12",
+      "price": 97.25,
+      "avg30": 86.32,
+      "action": "SKIP",
+      "price4w": 66.8
+    },
+    {
+      "date": "2026-05-19",
+      "price": 85.32,
+      "avg30": 87.51,
+      "action": "BUY",
+      "price4w": 73.95
+    },
+    {
+      "date": "2026-05-26",
+      "price": 84.98,
+      "avg30": 87.44,
+      "action": "BUY",
+      "price4w": 71.85
+    },
+    {
+      "date": "2026-06-02",
+      "price": 81.16,
+      "avg30": 87.04,
+      "action": "BUY",
+      "price4w": 75.01
+    },
+    {
+      "date": "2026-06-09",
+      "price": 66.8,
+      "avg30": 83.04,
+      "action": "BUY",
+      "price4w": 81.89
+    },
+    {
+      "date": "2026-06-16",
+      "price": 73.95,
+      "avg30": 76.87,
+      "action": "BUY",
+      "price4w": 74.93
+    },
+    {
+      "date": "2026-06-23",
+      "price": 71.85,
+      "avg30": 73.72,
+      "action": "BUY",
+      "price4w": 77.75
+    },
+    {
+      "date": "2026-06-30",
+      "price": 75.01,
+      "avg30": 70.55,
+      "action": "SKIP",
+      "price4w": 74.14
+    },
+    {
+      "date": "2026-07-07",
+      "price": 81.89,
+      "avg30": 71.47,
+      "action": "SKIP",
+      "price4w": 73.49
+    },
+    {
+      "date": "2026-07-14",
+      "price": 74.93,
+      "avg30": 74.56,
+      "action": "SKIP",
+      "price4w": 75.92
+    },
+    {
+      "date": "2026-07-21",
+      "price": 77.75,
+      "avg30": 75.67,
+      "action": "SKIP",
+      "price4w": 75.97
+    },
+    {
+      "date": "2026-07-28",
+      "price": 74.14,
+      "avg30": 77.01,
+      "action": "BUY",
+      "price4w": 98.87
+    },
+    {
+      "date": "2026-08-04",
+      "price": 73.49,
+      "avg30": 76.47,
+      "action": "BUY",
+      "price4w": 103.01
+    },
+    {
+      "date": "2026-08-11",
+      "price": 75.92,
+      "avg30": 75.14,
+      "action": "SKIP",
+      "price4w": 103.77
+    },
+    {
+      "date": "2026-08-18",
+      "price": 75.97,
+      "avg30": 74.98,
+      "action": "SKIP",
+      "price4w": 102.51
+    },
+    {
+      "date": "2026-08-25",
+      "price": 98.87,
+      "avg30": 77.43,
+      "action": "SKIP",
+      "price4w": 118.87
+    },
+    {
+      "date": "2026-09-01",
+      "price": 103.01,
+      "avg30": 84.04,
+      "action": "SKIP",
+      "price4w": 118.82
+    },
+    {
+      "date": "2026-09-08",
+      "price": 103.77,
+      "avg30": 90.91,
+      "action": "SKIP",
+      "price4w": 120.76
+    },
+    {
+      "date": "2026-09-15",
+      "price": 102.51,
+      "avg30": 96.89,
+      "action": "SKIP",
+      "price4w": 105.64
+    },
+    {
+      "date": "2026-09-22",
+      "price": 118.87,
+      "avg30": 102.38,
+      "action": "SKIP",
+      "price4w": 104.98
+    },
+    {
+      "date": "2026-09-29",
+      "price": 118.82,
+      "avg30": 106.87,
+      "action": "SKIP",
+      "price4w": 100.75
+    },
+    {
+      "date": "2026-10-06",
+      "price": 120.76,
+      "avg30": 110.79,
+      "action": "SKIP",
+      "price4w": 91.84
+    },
+    {
+      "date": "2026-10-13",
+      "price": 105.64,
+      "avg30": 113.39,
+      "action": "BUY",
+      "price4w": 86.6
+    },
+    {
+      "date": "2026-10-20",
+      "price": 104.98,
+      "avg30": 114.07,
+      "action": "BUY",
+      "price4w": 71.52
+    },
+    {
+      "date": "2026-10-27",
+      "price": 100.75,
+      "avg30": 111.22,
+      "action": "BUY",
+      "price4w": 71.99
+    },
+    {
+      "date": "2026-11-03",
+      "price": 91.84,
+      "avg30": 106.21,
+      "action": "BUY",
+      "price4w": 72.48
+    },
+    {
+      "date": "2026-11-10",
+      "price": 86.6,
+      "avg30": 100.15,
+      "action": "BUY",
+      "price4w": null
+    },
+    {
+      "date": "2026-11-17",
+      "price": 71.52,
+      "avg30": 93.76,
+      "action": "BUY",
+      "price4w": null
+    },
+    {
+      "date": "2026-11-24",
+      "price": 71.99,
+      "avg30": 86.12,
+      "action": "BUY",
+      "price4w": null
+    },
+    {
+      "date": "2026-12-01",
+      "price": 72.48,
+      "avg30": 79.35,
+      "action": "BUY",
+      "price4w": null
+    }
+  ]
+}
