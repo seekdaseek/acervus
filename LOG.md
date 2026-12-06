@@ -23,3 +23,9 @@
 - Release APK (template, untouched app code): `expo prebuild -p android` + `gradlew --no-daemon assembleRelease -PreactNativeArchitectures=arm64-v8a`, 30m56s, 46.6 MB, package com.anonymous.expo_kit_wallet (placeholder id, to be renamed). android/ is gitignored by the template.
 - Installed on the Seeker (adb SM02E4060327059): launches, Wallet tab + Connect Wallet (cluster Devnet). Tapping Connect opens the Seed Vault wallet picker (dapp2, DAPP, ochinimus.skr). Screenshots: step1-seeker-launch.png, step1-seeker-connect.png.
 - NOT yet done: wallet pick + authorize + sign on the Seeker (his hands; ochinimus.skr is cj7 treasury, brief says never use it; DAPP = natX test), emulator boot + fakewallet connect/sign.
+
+## Dec 6 2026 — Step 1: emulator (non-Seed-Vault MWA wallet) PASS
+- Emulator acervus34 (android-34 google_apis arm64, headless, 2 GB RAM). Installed fakewallet (mobile-wallet-adapter @738110b, v1 debug) + the template release APK.
+- Connect Wallet -> fakewallet "AUTHORIZE DAPP" (Status: Verification failed is expected: template has no assetlinks/identity URI proof) -> AUTHORIZE -> app shows "fakewallet account 0" 45okGK...J4W9Kz on Devnet. Tools > Sign Message -> fakewallet SIGN MESSAGE(S) -> AUTHORIZE -> app shows "Message signed". Screens: docs/screens/step1-emu-*.png.
+- Emulator killed and `gradlew --stop` run afterward (memory rule).
+- Seeker: picker still open waiting for him (not tapped by me). Connect+sign on Seed Vault UNTESTED.
