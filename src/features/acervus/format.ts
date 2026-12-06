@@ -14,5 +14,14 @@ export function describeDecision(d: DecisionRow): { title: string; body: string;
       ? { kind: 'pull', title: `${d.token}: pulled ${amt(d.weekly_usdc)} (devnet, no swap)`, body: `${d.token} was ${usd(d.price_usd)}, under your ceiling ${usd(d.ceiling_usd)}. DEVNET: PULL ONLY, NO SWAP.` }
       : { kind: 'buy', title: `${d.token}: bought with ${amt(d.weekly_usdc)} USDC`, body: `${d.token} was ${usd(d.price_usd)}, under your ceiling ${usd(d.ceiling_usd)}.` }
   }
-  return { kind: 'skip', title: `${d.token}: skipped this week`, body: d.reason }
+  return { kind: 'skip', title: `${d.token}: skipped this run`, body: d.reason }
+}
+
+/** Words for the plan's period: a week normally, "period" (with its length) when a devnet server runs short ones. */
+export function unitOf(periodS?: number) {
+  const week = !periodS || periodS >= 604_800
+  const hours = periodS ? Math.round(periodS / 3600) : 168
+  return week
+    ? { one: 'week', many: 'weeks', Weekly: 'Weekly', Weeks: 'Weeks', thisOne: 'this week', every: 'Each week', max: 52 }
+    : { one: 'period', many: 'periods', Weekly: `Per ${hours}-hour period`, Weeks: 'Periods', thisOne: 'this period', every: `Every ${hours} hours`, max: 52 }
 }

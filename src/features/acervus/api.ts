@@ -16,6 +16,8 @@ export interface Health {
   ok: boolean
   network: 'devnet' | 'mainnet'
   maxWeeklyUsdc: number
+  /** seconds per plan period: a week on mainnet, shorter on a devnet demo server */
+  periodS?: number
   attribution: Attribution
   stable: { symbol: string; name: string; label: string; decimals: number; mint: string | null }
   faucet: boolean

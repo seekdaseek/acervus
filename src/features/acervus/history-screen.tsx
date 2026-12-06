@@ -12,7 +12,7 @@ export function HistoryScreen() {
   const rows = history.data?.decisions ?? []
   return (
     <Page>
-      {!plan.data ? <Body muted>No plan yet.</Body> : rows.length === 0 ? <Body muted>No decisions yet. The first one lands when the week's run happens, or press “Run this week now” on Heap.</Body> : null}
+      {!plan.data ? <Body muted>No plan yet.</Body> : rows.length === 0 ? <Body muted>No decisions yet. The first one lands when the next scheduled run happens, or press “Run this week now” on Heap.</Body> : null}
       {rows.map((d) => {
         const t = describeDecision(d)
         const tag = t.kind === 'buy' ? 'BUY' : t.kind === 'pull' ? 'PULL ONLY (devnet, no swap)' : 'SKIP'

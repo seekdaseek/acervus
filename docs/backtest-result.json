@@ -15,6 +15,260 @@
     "avgCostUsd": 83.24,
     "valueNowUsd": 89.14
   },
+  "carryOver": {
+    "capX": 4,
+    "buys": 24,
+    "skips": 24,
+    "spentUsd": 240,
+    "sol": 2.7478,
+    "avgCostUsd": 87.34,
+    "valueNowUsd": 169.92,
+    "largestSingleBuyUsd": 20,
+    "unspentBoughtAtLastPriceUsd": 0,
+    "solVsPlainPct": 1.28,
+    "rows": [
+      {
+        "date": "2026-01-06",
+        "action": "SKIP",
+        "spentUsd": 0
+      },
+      {
+        "date": "2026-01-13",
+        "action": "SKIP",
+        "spentUsd": 0
+      },
+      {
+        "date": "2026-01-20",
+        "action": "SKIP",
+        "spentUsd": 0
+      },
+      {
+        "date": "2026-01-27",
+        "action": "BUY",
+        "spentUsd": 20
+      },
+      {
+        "date": "2026-02-03",
+        "action": "BUY",
+        "spentUsd": 5
+      },
+      {
+        "date": "2026-02-10",
+        "action": "BUY",
+        "spentUsd": 5
+      },
+      {
+        "date": "2026-02-17",
+        "action": "BUY",
+        "spentUsd": 5
+      },
+      {
+        "date": "2026-02-24",
+        "action": "BUY",
+        "spentUsd": 5
+      },
+      {
+        "date": "2026-03-03",
+        "action": "SKIP",
+        "spentUsd": 0
+      },
+      {
+        "date": "2026-03-10",
+        "action": "SKIP",
+        "spentUsd": 0
+      },
+      {
+        "date": "2026-03-17",
+        "action": "SKIP",
+        "spentUsd": 0
+      },
+      {
+        "date": "2026-03-24",
+        "action": "SKIP",
+        "spentUsd": 0
+      },
+      {
+        "date": "2026-03-31",
+        "action": "BUY",
+        "spentUsd": 20
+      },
+      {
+        "date": "2026-04-07",
+        "action": "BUY",
+        "spentUsd": 10
+      },
+      {
+        "date": "2026-04-14",
+        "action": "SKIP",
+        "spentUsd": 0
+      },
+      {
+        "date": "2026-04-21",
+        "action": "SKIP",
+        "spentUsd": 0
+      },
+      {
+        "date": "2026-04-28",
+        "action": "SKIP",
+        "spentUsd": 0
+      },
+      {
+        "date": "2026-05-05",
+        "action": "BUY",
+        "spentUsd": 20
+      },
+      {
+        "date": "2026-05-12",
+        "action": "SKIP",
+        "spentUsd": 0
+      },
+      {
+        "date": "2026-05-19",
+        "action": "BUY",
+        "spentUsd": 10
+      },
+      {
+        "date": "2026-05-26",
+        "action": "BUY",
+        "spentUsd": 5
+      },
+      {
+        "date": "2026-06-02",
+        "action": "BUY",
+        "spentUsd": 5
+      },
+      {
+        "date": "2026-06-09",
+        "action": "BUY",
+        "spentUsd": 5
+      },
+      {
+        "date": "2026-06-16",
+        "action": "BUY",
+        "spentUsd": 5
+      },
+      {
+        "date": "2026-06-23",
+        "action": "BUY",
+        "spentUsd": 5
+      },
+      {
+        "date": "2026-06-30",
+        "action": "SKIP",
+        "spentUsd": 0
+      },
+      {
+        "date": "2026-07-07",
+        "action": "SKIP",
+        "spentUsd": 0
+      },
+      {
+        "date": "2026-07-14",
+        "action": "SKIP",
+        "spentUsd": 0
+      },
+      {
+        "date": "2026-07-21",
+        "action": "SKIP",
+        "spentUsd": 0
+      },
+      {
+        "date": "2026-07-28",
+        "action": "BUY",
+        "spentUsd": 20
+      },
+      {
+        "date": "2026-08-04",
+        "action": "BUY",
+        "spentUsd": 10
+      },
+      {
+        "date": "2026-08-11",
+        "action": "SKIP",
+        "spentUsd": 0
+      },
+      {
+        "date": "2026-08-18",
+        "action": "SKIP",
+        "spentUsd": 0
+      },
+      {
+        "date": "2026-08-25",
+        "action": "SKIP",
+        "spentUsd": 0
+      },
+      {
+        "date": "2026-09-01",
+        "action": "SKIP",
+        "spentUsd": 0
+      },
+      {
+        "date": "2026-09-08",
+        "action": "SKIP",
+        "spentUsd": 0
+      },
+      {
+        "date": "2026-09-15",
+        "action": "SKIP",
+        "spentUsd": 0
+      },
+      {
+        "date": "2026-09-22",
+        "action": "SKIP",
+        "spentUsd": 0
+      },
+      {
+        "date": "2026-09-29",
+        "action": "SKIP",
+        "spentUsd": 0
+      },
+      {
+        "date": "2026-10-06",
+        "action": "SKIP",
+        "spentUsd": 0
+      },
+      {
+        "date": "2026-10-13",
+        "action": "BUY",
+        "spentUsd": 20
+      },
+      {
+        "date": "2026-10-20",
+        "action": "BUY",
+        "spentUsd": 20
+      },
+      {
+        "date": "2026-10-27",
+        "action": "BUY",
+        "spentUsd": 20
+      },
+      {
+        "date": "2026-11-03",
+        "action": "BUY",
+        "spentUsd": 5
+      },
+      {
+        "date": "2026-11-10",
+        "action": "BUY",
+        "spentUsd": 5
+      },
+      {
+        "date": "2026-11-17",
+        "action": "BUY",
+        "spentUsd": 5
+      },
+      {
+        "date": "2026-11-24",
+        "action": "BUY",
+        "spentUsd": 5
+      },
+      {
+        "date": "2026-12-01",
+        "action": "BUY",
+        "spentUsd": 5
+      }
+    ]
+  },
   "avgCostDiffPct": -5.9,
   "skippedWeeksThatGainedWithin4w": [
     {

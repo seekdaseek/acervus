@@ -36,3 +36,18 @@ The costly ones are one episode, Aug 11 to Sep 8 2026:
 Reason: an average-based ceiling lags a breakout. On Aug 11 and 18 the price was about 1% over the 30-day average, enough to skip, and then SOL rose by a third. By Aug 25 to Sep 8 the price was far above the average, so the rule kept skipping all the way up. The rule protects against buying a local top and pays for it in a trend. The other five of the ten: Apr 14 (+12.3%), Sep 15 (+3.0%), and three of 1.3% or less (Apr 21, Apr 28, Jul 14).
 
 A user who wants less of this can set their own ceiling (the app allows one); the default is not tuned to this year.
+
+## Carry-over variant (tested 2026-12-07, NOT adopted)
+
+Idea: a skipped week's money is spent on the next buy instead of being left unspent, up to 4x the base amount per period, so total money equals plain weekly buying. Run with `node scripts/backtest.ts` (block `carryOver` in `docs/backtest-result.json`).
+
+| | plain weekly | skip rule (original) | carry-over, 4x cap |
+|---|---|---|---|
+| spent | $240 | $120 | $240 |
+| SOL stacked | 2.7131 | 1.4416 | 2.7478 (+1.28%) |
+| average cost per SOL | $88.46 | $83.24 | $87.34 |
+| largest single buy | $5 | $5 | $20 |
+
+At equal money the carry-over stacked 1.28% more SOL than plain weekly buying on the default start day. Sensitivity (`node scripts/sensitivity.mjs`, saved in `docs/backtest-sensitivity.txt`): changing the start day by 0 to 6 days, the 4x variant ranges from -0.3% to +1.7% against plain buying (lookbacks 14, 30, 60 days), so the edge is inside the noise. A 2x cap shows +2% to +8%, but that year is a downtrend (SOL fell from about $88 to $61), and any rule that holds money back wins in a downtrend; it says nothing about the next year.
+
+Decision: the product keeps the original skip rule. The carry-over would raise the on-chain per-period cap to 4x the base amount, which weakens the headline guarantee (the program refuses more than one base amount per period), for an edge that is not distinguishable from noise. The losing weeks of the original rule above stand as published. This is the owner's call to reopen.

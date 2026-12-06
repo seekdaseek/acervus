@@ -33,14 +33,32 @@ const plainAvg = plainSpent / plainSol, ruleAvg = ruleSpent / ruleSol
 const last = day[day.length - 1]!.p
 // weeks the rule did worse: a skipped week where the price 4 weeks later was higher (the week's money would have gained)
 const worse = rows.filter((r) => r.action === 'SKIP' && r.price4w !== null && r.price4w > r.price)
+// Carry-over variant: a skipped week's money is not lost, it is spent on the next buy. A period buys at most CAP_X times the base amount
+// (that is the on-chain cap per period). Total money = plain weekly buying: anything still unspent at the end buys at the last price.
+const CAP_X = 4
+let carry = 0, carrySol = 0, carrySpent = 0, carryBuys = 0, maxBuy = 0
+const carryRows: Array<{ date: string; action: string; spentUsd: number }> = []
+for (const r of rows) {
+  carry += WEEKLY
+  if (r.price <= r.avg30) {
+    const spend = Math.min(carry, WEEKLY * CAP_X)
+    carry -= spend; carrySol += spend / r.price; carrySpent += spend; carryBuys++; maxBuy = Math.max(maxBuy, spend)
+    carryRows.push({ date: r.date, action: 'BUY', spentUsd: spend })
+  } else carryRows.push({ date: r.date, action: 'SKIP', spentUsd: 0 })
+}
+const leftover = carry
+if (leftover > 0) { carrySol += leftover / last; carrySpent += leftover }
+const carryAvg = carrySpent / carrySol
 const out = {
   asOf: new Date(day[day.length - 1]!.t).toISOString().slice(0, 10), weeks: rows.length, bought: buys.length, skipped: rows.length - buys.length,
   plain: { spentUsd: plainSpent, sol: +plainSol.toFixed(4), avgCostUsd: +plainAvg.toFixed(2), valueNowUsd: +(plainSol * last).toFixed(2) },
   rule: { spentUsd: ruleSpent, sol: +ruleSol.toFixed(4), avgCostUsd: +ruleAvg.toFixed(2), valueNowUsd: +(ruleSol * last).toFixed(2) },
+  carryOver: { capX: CAP_X, buys: carryBuys, skips: rows.length - carryBuys, spentUsd: +carrySpent.toFixed(2), sol: +carrySol.toFixed(4), avgCostUsd: +carryAvg.toFixed(2), valueNowUsd: +(carrySol * last).toFixed(2), largestSingleBuyUsd: +maxBuy.toFixed(2), unspentBoughtAtLastPriceUsd: +leftover.toFixed(2), solVsPlainPct: +(((carrySol - plainSol) / plainSol) * 100).toFixed(2), rows: carryRows },
   avgCostDiffPct: +(((ruleAvg - plainAvg) / plainAvg) * 100).toFixed(2),
   skippedWeeksThatGainedWithin4w: worse.map((r) => ({ date: r.date, price: +r.price.toFixed(2), avg30: +r.avg30.toFixed(2), price4w: +r.price4w!.toFixed(2), gainPct: +(((r.price4w! - r.price) / r.price) * 100).toFixed(1) })),
   rows: rows.map((r) => ({ ...r, price: +r.price.toFixed(2), avg30: +r.avg30.toFixed(2), price4w: r.price4w === null ? null : +r.price4w.toFixed(2) })),
 }
 writeFileSync('docs/backtest-result.json', JSON.stringify(out, null, 2))
-const { rows: _r, skippedWeeksThatGainedWithin4w: sk, ...head } = out
+const { rows: _r, skippedWeeksThatGainedWithin4w: sk, carryOver: { rows: _cr, ...carryHead }, ...head0 } = out
+const head = { ...head0, carryOver: carryHead }
 console.log(JSON.stringify(head, null, 2)); console.log('skipped weeks that gained within 4 weeks:', sk.length); for (const s of sk) console.log(JSON.stringify(s))

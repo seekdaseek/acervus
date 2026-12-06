@@ -7,7 +7,7 @@ import { api, ApiError, getQuote, type GrantTx, type Plan } from './api'
 import { signAndSendServerTx } from './sign-and-send'
 import { usePlanQueries, useAcervus } from './use-acervus'
 import { Attrib, Big, Body, Btn, Card, ConnectGate, Notice, Page, Row } from './ui'
-import { baseToUi, day, usd } from './format'
+import { baseToUi, day, unitOf, usd } from './format'
 import { ensureNotificationPermission } from './notify'
 import { registerBackgroundCheck } from './background'
 
@@ -27,6 +27,7 @@ export function PlanScreen() {
   const [readBack, setReadBack] = useState<string | null>(null)
   const [msg, setMsg] = useState<{ tone: 'info' | 'error'; text: string } | null>(null)
   const maxWeekly = health.data?.maxWeeklyUsdc ?? 5
+  const u = unitOf(health.data?.periodS)
   const dec = health.data?.stable.decimals ?? 6
   const label = health.data?.stable.symbol ?? 'USDC'
 
@@ -74,11 +75,11 @@ export function PlanScreen() {
       {active ? (
         <Card title="Your plan is active">
           <Row k="Token" v={active.token} />
-          <Row k="Weekly" v={`${active.weeklyUsdc} ${label}`} />
+          <Row k={u.Weekly} v={`${active.weeklyUsdc} ${label}`} />
           <Row k="Ceiling" v={usd(active.ceilingUsd)} />
           <Row k="Next run" v={active.nextRunTs ? day(active.nextRunTs) : '—'} />
           <Row k="Ends" v={day(active.expiryTs)} />
-          <Body muted>See Heap to run this week now or revoke.</Body>
+          <Body muted>See Heap to run {u.thisOne} now or revoke.</Body>
         </Card>
       ) : (
         <>
@@ -103,10 +104,10 @@ export function PlanScreen() {
           </Card>
 
           <Card title="How much, how long">
-            <Field label={`Weekly amount (${label}, max ${maxWeekly})`} value={weekly} onChange={setWeekly} />
-            <Field label="Weeks (1 to 52)" value={weeks} onChange={setWeeks} />
+            <Field label={`${u.Weekly} amount (${label}, max ${maxWeekly})`} value={weekly} onChange={setWeekly} />
+            <Field label={`${u.Weeks} (1 to 52)`} value={weeks} onChange={setWeeks} />
             <Field label={`Price ceiling (USD)${defaultCeiling ? `, blank = 30-day average ${usd(defaultCeiling)}` : ''}`} value={ceiling} onChange={setCeiling} placeholder={defaultCeiling ? String(defaultCeiling.toPrecision(4)) : ''} />
-            <Body muted>Each week the server buys only if {token} is under the ceiling. Otherwise it skips and tells you why.</Body>
+            <Body muted>{u.every} the server buys only if {token} is under the ceiling. Otherwise it skips and tells you why.</Body>
           </Card>
 
           <Card title="One approval">

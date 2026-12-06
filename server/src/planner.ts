@@ -123,7 +123,7 @@ export class Planner {
         this.store.updateDecision(ev.decisionId, { txSignature: r.signature, mode: 'mainnet_swap' })
         return { ...ev, mode: 'mainnet_swap', txSignature: r.signature }
       }
-      const reason = r.code === 'week_already_pulled' ? 'already pulled this week: the program allows one weekly amount per period' : `the buy was refused before anything moved (${r.detail})`
+      const reason = r.code === 'week_already_pulled' ? 'already pulled this period: the program allows one amount per period' : `the buy was refused before anything moved (${r.detail})`
       return skip(r.code, reason)
     }
     const stash = await this.chain.ensureStash(plan.owner, plan.mint, plan.stash)
@@ -133,7 +133,7 @@ export class Planner {
       this.store.updateDecision(ev.decisionId, { txSignature: r.signature, mode: 'devnet_pull_only' })
       return { ...ev, mode: 'devnet_pull_only', txSignature: r.signature }
     }
-    const reason = r.code === 'week_already_pulled' ? 'already pulled this week: the program allows one weekly amount per period' : 'the pull failed, nothing moved'
+    const reason = r.code === 'week_already_pulled' ? 'already pulled this period: the program allows one amount per period' : 'the pull failed, nothing moved'
     this.store.updateDecision(ev.decisionId, { action: 'SKIP', code: r.code, reason })
     return { ...ev, decision: { action: 'SKIP' as const, code: r.code, reason }, mode: null, txSignature: null }
   }
