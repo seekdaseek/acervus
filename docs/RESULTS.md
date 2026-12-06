@@ -23,7 +23,7 @@ What that does and does not say: the rule lowered the average price, but it did 
 ## Weeks the rule did worse
 
 Skipped weeks where the price four weeks later was higher, so the skipped money would have gained: 10 of the 24 skips.
-The costly ones are one episode, Aug 11 to Sep 15 2026:
+The costly ones are one episode, Aug 11 to Sep 8 2026:
 
 | week | price | 30-day avg | 4 weeks later | missed gain |
 |---|---|---|---|---|
@@ -33,6 +33,6 @@ The costly ones are one episode, Aug 11 to Sep 15 2026:
 | 2026-09-01 | $103.01 | $84.04 | $118.82 | +15.3% |
 | 2026-09-08 | $103.77 | $90.91 | $120.76 | +16.4% |
 
-Reason: an average-based ceiling lags a breakout. On Aug 11 and 18 the price was about 1% over the 30-day average, enough to skip, and then SOL rose by a third. By Aug 25 to Sep 8 the price was far above the average, so the rule kept skipping all the way up. The rule protects against buying a local top and pays for it in a trend. The other five of the ten (April and July) were within 1.3%, or flat.
+Reason: an average-based ceiling lags a breakout. On Aug 11 and 18 the price was about 1% over the 30-day average, enough to skip, and then SOL rose by a third. By Aug 25 to Sep 8 the price was far above the average, so the rule kept skipping all the way up. The rule protects against buying a local top and pays for it in a trend. The other five of the ten: Apr 14 (+12.3%), Sep 15 (+3.0%), and three of 1.3% or less (Apr 21, Apr 28, Jul 14).
 
 A user who wants less of this can set their own ceiling (the app allows one); the default is not tuned to this year.
