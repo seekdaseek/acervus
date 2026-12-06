@@ -1,0 +1,63 @@
+# Judge guide: every claim, where to check it (about 5 minutes)
+
+Each row is a claim, then the link, file or command that shows it. Commands need only `curl` (and Node 22+ for the tests). Nothing here needs a key.
+What is NOT proven is listed at the bottom, so you do not have to hunt for it.
+
+Live server: https://acervus.ochinimus.app (devnet, plan period 6 hours). Wallet used for the live plan: natX `ASCQRp616JVQKMpynYfcPVdKPext719WUf7CuFcnnatX` on a Solana Seeker, signed through Seed Vault.
+Test token: "acervus test dollar" (tUSD), mint `DF5ByiAg86BX1bGFch4wZpRqyxUSmJctbaWnKGAaRURT`. It is a devnet test token, never USDC.
+
+## 1. One signature grants a capped allowance (live, devnet, Seeker)
+
+| Claim | Check |
+|---|---|
+| The grant is a real transaction, signed once on the Seeker, finalized | [5gzyQ6Fk…](https://explorer.solana.com/tx/5gzyQ6FkPHiVzzBvDBFXRjMTzVBZzAxwNi6iPq4Hp9GN4r1XVcjxBcDCbQEYJPBQDUcCFLPSn2qGdFwYq9MhNVkE?cluster=devnet) or `curl -s https://api.devnet.solana.com -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"getSignatureStatuses","params":[["5gzyQ6FkPHiVzzBvDBFXRjMTzVBZzAxwNi6iPq4Hp9GN4r1XVcjxBcDCbQEYJPBQDUcCFLPSn2qGdFwYq9MhNVkE"],{"searchTransactionHistory":true}]}'` shows `confirmationStatus: finalized`, `err: null` |
+| The plan is 0.5 tUSD per 6-hour period, 36 periods, so the lifetime total is 18 | `curl -s 'https://acervus.ochinimus.app/api/plan?owner=ASCQRp616JVQKMpynYfcPVdKPext719WUf7CuFcnnatX'` (`weeklyUsdc`, `weeks`, `expiryTs`) |
+| The token-level cap is the plan's lifetime total, not unlimited | read the token account's delegate: `curl -s https://api.devnet.solana.com -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"getTokenAccountsByOwner","params":["ASCQRp616JVQKMpynYfcPVdKPext719WUf7CuFcnnatX",{"mint":"DF5ByiAg86BX1bGFch4wZpRqyxUSmJctbaWnKGAaRURT"},{"encoding":"jsonParsed"}]}'`. The account with a `delegate` shows `delegatedAmount` 18 right after the grant, and 17.5 after the first pull (18 minus 0.5), then falling by 0.5 per pull. The allowance shrinks as the executor pulls, so the token program itself refuses anything beyond it. |
+| The program's first setup step approves its authority for u64::MAX, and we say so | the app's About screen ("One thing we do not hide") and `src/features/acervus/about-screen.tsx`; the same transaction then lowers the allowance (row above) |
+| Only our executor can pull, one plan amount per period | the delegation account `9eH3MQ91fwS2kRyq5AA3toSxKFJn9DAegAXDgar6Q2sp` ([explorer](https://explorer.solana.com/address/9eH3MQ91fwS2kRyq5AA3toSxKFJn9DAegAXDgar6Q2sp?cluster=devnet)) is owned by the Subscriptions program `De1egAFMkMWZSN5rYXRj9CAdheBamobVNubTsi9avR44` |
+
+## 2. The price gate: buy only under your ceiling, otherwise skip with a reason
+
+| Claim | Check |
+|---|---|
+| First run bought because SOL was under the ceiling | `curl -s 'https://acervus.ochinimus.app/api/history?owner=ASCQRp616JVQKMpynYfcPVdKPext719WUf7CuFcnnatX'`: decision 1, `BUY`, `under_ceiling`, "SOL was $61.48, under your ceiling $73.58" |
+| That buy moved real (test) tokens | pull tx [5pig6hht…](https://explorer.solana.com/tx/5pig6hht5BNYRmyAxzDSJKc1MUEz9eivuyCXJ9m1DnzHUaVhbxgun3ZmPHbgkaxYqfRpfzpbdj956rS2TUXVA4z6?cluster=devnet), finalized, no error; 0.5 tUSD moved from natX into a user-owned stash account |
+| The program refuses a second pull in the same period | decision 2 in the same history: `SKIP`, `week_already_pulled` (the program's error 0x190, found by simulating the pull first, so nothing was paid or moved) |
+| Scheduled runs happen without anyone touching the app | the same `/api/history` list. A run is due every 6 hours from the grant: 04:10 UTC on Dec 7, then 10:10, 16:10, 22:10, and so on until Dec 16. Each has a time, the CoinGecko price used, BUY or SKIP, the reason, and for a buy the tx. (If the list has only manual rows, the scheduler has not fired yet.) |
+| The ceiling default is the CoinGecko 30-day average | `curl -s 'https://acervus.ochinimus.app/api/quote?token=SOL'` returns `priceUsd` and `avg30dUsd`; the app shows both on the Plan screen |
+| CoinGecko is called by the server only, the app never holds a key | `curl -s https://acervus.ochinimus.app/api/calls` lists every CoinGecko call (endpoint, status); the app has no key: `grep -ri "x-cg" src/` finds nothing |
+| Attribution is shown wherever data is shown | "Data by CoinGecko" link on Plan, Heap, History (`src/features/acervus/*-screen.tsx`) |
+
+## 3. Why the rule is worth having (backtest, not a promise)
+
+| Claim | Check |
+|---|---|
+| 365 days of CoinGecko SOL data: buying only under the 30-day average cost $83.24 per SOL against $88.46 for plain weekly buying (5.9% lower), buying 24 of 48 weeks, but stacked 1.44 SOL against 2.71 | `node scripts/backtest.ts`, numbers and the table in [docs/RESULTS.md](docs/RESULTS.md), raw series in `docs/backtest-sol-365d.json` |
+| The weeks the rule did worse are published | RESULTS.md, "Weeks the rule did worse": Aug 11 to Sep 8 2026, +15% to +37% missed |
+| A carry-over variant was tested and rejected | RESULTS.md last section, `node scripts/sensitivity.mjs` |
+
+## 4. Mainnet swap leg: simulated, never executed
+
+[docs/mainnet-swap-simulation.md](docs/mainnet-swap-simulation.md) holds a Jupiter route (5 USDC to wSOL) simulated against live mainnet state from a public USDC-holding account, with the program logs. Rerun: `cd server && npm ci && npm run build && node dist/tools/simulate-swap.js H8sMJSCQxfKiFTCfDR3DUMLPwcRbM61LGFJ8N4dK3WjS 5`. It prints `"sent": false`.
+Code: `server/src/chain/swap.ts`; failure paths (wrong pair, amount, slippage, price off CoinGecko, unknown program, simulation mismatch) are in `server/src/chain/swap.test.ts`.
+
+## 5. Tests
+
+`cd server && npm ci && npm test`: 88 tests, 84 pass, 0 fail, 4 skipped (they need a local validator; `LOCALNET_RPC` set runs them, and the on-chain lifecycle was run that way, see LOG.md "Step 4").
+The app type-checks: `npm ci && npx tsc --noEmit`.
+
+## 6. Mobile
+
+| Claim | Check |
+|---|---|
+| Connect and sign through Seed Vault on a Seeker | `docs/screens/step1-seeker-*.png`, `docs/screens/step5-*.png`, logcat in `docs/seeker-sign-*.txt` |
+| The app follows the server's network by itself (no cluster setting to find) | `src/features/acervus/use-acervus.ts`, screenshots `step5-seeker-cluster-mismatch-before.png` and `step5-seeker-devnet-approve-active.png` |
+| Notifications are local (expo-notifications), not push | `src/features/acervus/notify.ts` header; README |
+
+## What is NOT proven (read this)
+
+- The mainnet pull+swap as one transaction has never run, not even in simulation (no mainnet grant exists, no funded wallet). Only the swap half is simulated.
+- On devnet a buy is pull-only: tokens move into the user's stash account, nothing is swapped. Every devnet screen says so.
+- SKR stacking is blocked until a CoinGecko key exists: the SKR quote needs CoinGecko's onchain endpoint, which needs a key. It is not tested.
+- The widget and the 15-minute background task were built and are unit-checked; they have not been seen firing on the Seeker.
+- The live devnet plan is one wallet. It shows the loop works, not that it scales.
