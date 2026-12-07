@@ -126,3 +126,15 @@ test('the API key never appears in the logged endpoint', async () => {
   await cg.spot('solana')
   assert.ok(!JSON.stringify(logs).includes('SECRETKEY123'))
 })
+
+test('poolSeries: hourly closes oldest first from the ohlcv/hour endpoint, hits limit=720; < 24 hours throws', async () => {
+  const list = (n: number) => ({ data: { attributes: { ohlcv_list: Array.from({ length: n }, (_, i) => [1_700_000_000 + (n - i) * 3600, 0, 0, 0, 0.01 + (n - i) * 0.0001, 5]) } } })
+  const a = mk('pro', 'K', () => ({ status: 200, body: list(48) }))
+  const s = await a.cg.poolSeries('POOL')
+  assert.equal(s.length, 48)
+  assert.ok(s[0]!.tsMs < s[47]!.tsMs, 'oldest first')
+  assert.equal(s[47]!.tsMs, (1_700_000_000 + 48 * 3600) * 1000)
+  assert.ok(a.calls[0]!.url.includes('/onchain/networks/solana/pools/POOL/ohlcv/hour?aggregate=1&limit=720&currency=usd&token=base'))
+  const b = mk('pro', 'K', () => ({ status: 200, body: list(23) }))
+  await assert.rejects(b.cg.poolSeries('POOL'))
+})

@@ -30,6 +30,16 @@ Test token: "acervus test dollar" (tUSD), mint `DF5ByiAg86BX1bGFch4wZpRqyxUSmJct
 | Privacy and terms pages for the store listing | https://acervus.ochinimus.app/privacy and https://acervus.ochinimus.app/terms |
 | Attribution is shown wherever data is shown | "Data by CoinGecko" link on Plan, Heap, History (`src/features/acervus/*-screen.tsx`) |
 
+## 2b. SKR path (live, devnet, CoinGecko Analyst key)
+
+| Claim | Check |
+|---|---|
+| The SKR price comes from CoinGecko's onchain endpoint, with a 30-day average from the deepest SKR pool | `curl -s 'https://acervus.ochinimus.app/api/quote?token=SKR'` returns `priceUsd` and `avg30dUsd`; `/api/calls` lists `/onchain/simple/networks/solana/token_price/...`, `/onchain/networks/solana/tokens/.../pools`, and the pool `ohlcv/day` and `ohlcv/hour` calls, all 200 |
+| The Heap chart for SKR is drawn from that pool's hourly OHLCV | `curl -s 'https://acervus.ochinimus.app/api/chart?token=SKR'` (about 120 points) |
+| A real SKR plan ran: granted, registered, run now, finalized | emulator wallet `6aAyJ2kF...ziV`: decision 14, `BUY`, `under_ceiling`, "SKR was $0.00820, under your ceiling $0.00952", `devnet_pull_only`, tx [3UZjnC5N...](https://explorer.solana.com/tx/3UZjnC5NzdXTPxeLf4zP19fxN9MdhnRmMtZyCDTf8aUKAs7KCjstE8nv2kd8827ZTeHLqCJUFSKSsqrQm5mJCamY?cluster=devnet), `getSignatureStatuses` = finalized, err null; `curl -s 'https://acervus.ochinimus.app/api/history?owner=6aAyJ2kFcXt3JYQyzNtqQADW8F1vbzgAwQ31evGCzziV'` |
+| The decision path refuses above the ceiling and above the cap | `POST /api/decide` with `{"token":"SKR","weeklyUsdc":5,"ceilingUsd":0.001}` returns SKIP `over_ceiling`; with `weeklyUsdc` 25000 SKIP `over_cap` (dry runs, nothing moves) |
+| Pool depth is read and gates the buy | the same dry run `{"token":"SKR","weeklyUsdc":5}` is a BUY only because the pool depth is known (`no_liquidity_data` otherwise); `server/src/decide.ts`, tests `thin_pool` and `no_liquidity_data` |
+
 ## 3. Why the rule is worth having (backtest, not a promise)
 
 | Claim | Check |
@@ -45,7 +55,7 @@ Code: `server/src/chain/swap.ts`; failure paths (wrong pair, amount, slippage, p
 
 ## 5. Tests
 
-`cd server && npm ci && npm test`: 104 tests, 100 pass, 0 fail, 4 skipped (they need a local validator; `LOCALNET_RPC` set runs them, and the on-chain lifecycle was run that way, see LOG.md "Step 4").
+`cd server && npm ci && npm test`: 105 tests, 101 pass, 0 fail, 4 skipped (they need a local validator; `LOCALNET_RPC` set runs them, and the on-chain lifecycle was run that way, see LOG.md "Step 4").
 The app type-checks: `npm ci && npx tsc --noEmit`.
 
 ## 6. Mobile
@@ -80,6 +90,6 @@ The app type-checks: `npm ci && npx tsc --noEmit`.
 
 - The mainnet pull+swap as one transaction has never run, not even in simulation (no mainnet grant exists, no funded wallet). Only the swap half is simulated.
 - On devnet a buy is pull-only: tokens move into the user's stash account, nothing is swapped. Every devnet screen says so.
-- SKR stacking is blocked until a CoinGecko key exists: the SKR quote needs CoinGecko's onchain endpoint, which needs a key. It is not tested.
+- SKR buys exist on devnet only (pull, no swap). On mainnet the server refuses an SKR buy (`swap_not_built`) and pulls nothing. The thin-pool refusal has unit tests but was never triggered live: the SKR pool holds about $464k, so even the 25 USDC cap moves it 0.011%.
 - The widget and the 15-minute background task were built and are unit-checked; they have not been seen firing on the Seeker.
 - The live devnet plan is one wallet. It shows the loop works, not that it scales.

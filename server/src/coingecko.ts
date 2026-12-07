@@ -156,6 +156,16 @@ export class CoingeckoClient {
     return closes.reduce((a, b) => a + b, 0) / closes.length
   }
 
+  /** hourly closes from the onchain pool OHLCV for the Heap chart (limit 720 = 30 days), oldest first. Needs >= 24 hours. */
+  async poolSeries(pool: string): Promise<Array<{ tsMs: number; priceUsd: number }>> {
+    const j = await this.get<{ data?: { attributes?: { ohlcv_list?: Array<[number, number, number, number, number, number]> } } }>(
+      `/onchain/networks/solana/pools/${encodeURIComponent(pool)}/ohlcv/hour?aggregate=1&limit=720&currency=usd&token=base`,
+    )
+    const rows = (j.data?.attributes?.ohlcv_list ?? []).filter((r) => typeof r[0] === 'number' && typeof r[4] === 'number' && r[4] > 0)
+    if (rows.length < 24) throw new CgError(200, `only ${rows.length} ohlcv hours for ${pool}`)
+    return rows.map((r) => ({ tsMs: r[0] * 1000, priceUsd: r[4] })).sort((a, b) => a.tsMs - b.tsMs)
+  }
+
   /** onchain token metadata, used to verify a mint reads as the token we think it is */
   async tokenInfo(mint: string): Promise<{ name: string; symbol: string; decimals: number; address: string }> {
     const j = await this.get<{ data?: { attributes?: { name?: string; symbol?: string; decimals?: number; address?: string } } }>(

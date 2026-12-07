@@ -1,8 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Pressable, Text, TextInput, View } from 'react-native'
 import { useQuery } from '@tanstack/react-query'
 import * as Linking from 'expo-linking'
+import { useFocusEffect } from 'expo-router'
 import { api, ApiError, getQuote, type GrantTx } from './api'
 import { signAndSendServerTx } from './sign-and-send'
 import { usePlanQueries, useAcervus } from './use-acervus'
@@ -26,6 +27,8 @@ export function PlanScreen() {
   const quote = useQuery({ queryKey: ['quote', token], queryFn: () => getQuote(token), staleTime: 60_000 })
   const [readBack, setReadBack] = useState<string | null>(null)
   const [msg, setMsg] = useState<{ tone: 'info' | 'error'; text: string } | null>(null)
+  // a banner belongs to the action that made it: drop it when the user leaves this tab
+  useFocusEffect(useCallback(() => () => setMsg(null), []))
   const maxWeekly = health.data?.maxWeeklyUsdc ?? 5
   const u = unitOf(health.data?.periodS)
   const dec = health.data?.stable.decimals ?? 6

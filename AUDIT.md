@@ -65,3 +65,11 @@ Tag v1.0.0 (annotated) moved from 7611f2d to b7ebc31 and force-pushed. `git rev-
 
 ## Auth log lines (Dec 7, 07:03 UTC redeploy)
 Server now logs one line per auth event to the pm2 out log: `auth <ISO time> <route> wallet=<first 6>.. <result>`, results `sign-in verified`, `sign-in refused <status>`, `token ok`, `refused <status>`. Never the token or signature. Observed after redeploy: run-now with no token, verify with a bad signature and revoke-tx with a junk token each logged `refused 401` / `sign-in refused 401`. Find them: `ssh solwatch 'grep "^auth " /root/.pm2/logs/acervus-out.log | tail'`. Tests unchanged: 104 total, 100 pass, 0 fail, 4 skipped.
+
+## Update Dec 7 ~08:20 UTC: Analyst key, SKR on devnet, new APK
+- CoinGecko Analyst key installed by the owner (checked by length only: 27 chars, plan pro). acervus cycled (delete, start, save): `/api/health` plan pro, keyConfigured true; SOL quote still works.
+- SKR end to end on devnet (details in JUDGE_GUIDE 2b, LOG.md): quote, pool, ceiling from pool OHLCV, SKR Heap chart (new `/api/chart?token=SKR` from the pool's hourly OHLCV), a real SKR plan granted, registered and run: decision 14 BUY, tx 3UZjnC5N... finalized. Not live-tested: the thin-pool refusal (pool about $464k, 25 USDC moves it 0.011%), unit tests only; mainnet SKR swap is not built (`swap_not_built`).
+- SESSION_SECRET: tokens were random per server start, so every redeploy invalidated every sign-in (my restarts at 07:03 and 08:08 already killed natX's 06:40 token). A persistent secret (43 chars, generated on the box, not printed) is now in the box .env; a sign-in made before 08:09 UTC needs one more approval. Seen in the log: `sign-in refused 401` for a sign-in begun before a restart, then `sign-in verified` + `token ok` after a retry.
+- App change: status banners clear when leaving a tab (a red error from an earlier failed grant used to stay on Heap).
+- Server tests: 105 total, 101 pass, 0 fail, 4 skipped.
+- Rebuilt release APK sha256 `90c7a0511e9c82388893230fecedb5365ce8a78f4f13674521d63ab28a586971` (replaces 0eed4932...), same cert (189a7a46...c839eb), no READ_EXTERNAL_STORAGE / WRITE_EXTERNAL_STORAGE / DUMP; installed on the Seeker and the emulator.

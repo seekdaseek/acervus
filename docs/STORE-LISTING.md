@@ -20,7 +20,7 @@ acervus is a price-aware stacker. You approve one plan once with your Seeker's S
 
 Prices come from CoinGecko through our server. The app never holds an API key.
 
-**What it does not do yet (say this in the listing, do not hide it):** this build runs on Solana devnet with a test token, pull only, no swap. Mainnet buys are written and the swap leg is simulated, but have not run with real money. SKR stacking is blocked until a CoinGecko key exists.
+**What it does not do yet (say this in the listing, do not hide it):** this build runs on Solana devnet with a test token, pull only, no swap. Mainnet buys are written and the swap leg is simulated, but have not run with real money. SKR stacking works on devnet (price, pool depth, ceiling, chart); a mainnet SKR swap is not built yet.
 
 **Privacy summary for the privacy page:** the app sends your wallet address (public) to the acervus server to read and run your plan. No account, no email, no analytics. Notifications are local to the device.
 

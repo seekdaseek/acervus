@@ -9,7 +9,7 @@ Price-aware stacking on a Solana Seeker. You sign **once** in Seed Vault: an amo
 - Privacy and terms: https://acervus.ochinimus.app/privacy and /terms. The APK is attached to the GitHub Release.
 - **Live now: Solana devnet**, server https://acervus.ochinimus.app, plan period 6 hours so a judge sees many runs in a day. The stable token is "acervus test dollar" (tUSD), a devnet test token, never USDC. A devnet buy is **pull only, no swap**, and every devnet screen says so.
 - **Mainnet:** the pull+swap path (Jupiter) is written and its swap half is simulated against live mainnet state ([docs/mainnet-swap-simulation.md](docs/mainnet-swap-simulation.md)). It has **never run with real money**; hard cap 5 USDC per week in code.
-- **SKR stacking is blocked until a CoinGecko key exists.** The SKR price comes from CoinGecko's onchain endpoint, which needs a key; the Analyst key has not been claimed. The SKR option exists in the app and server but has not been tested.
+- **SKR stacking runs on devnet only.** The CoinGecko Analyst key is installed (Dec 7): SKR price from the onchain token-price endpoint, pool depth from the deepest SKR pool, a 30-day average ceiling and the Heap chart from that pool's OHLCV. A real SKR plan was granted, registered, run and finalized on devnet (JUDGE_GUIDE section 2b). Mainnet SKR buys are not built: the server refuses them with `swap_not_built` and pulls nothing. The thin-pool refusal is covered by unit tests only, because the live SKR pool (about $464k) is deep enough for the 25 USDC cap.
 - **Seeker Genesis Token perk:** one plan per wallet; a wallet holding a Seeker Genesis Token can run two. Checked on mainnet by the server (`server/src/sgt.ts`), tested in `server/src/planner.test.ts`. Live check with a real holder wallet: the endpoint returns limit 2 for it and limit 1 for the Seeker wallet used for the live plan (which does not hold one).
 - The widget and the 15-minute background task are built; they have not been seen firing on the Seeker.
 
@@ -49,7 +49,7 @@ The wallet signs one Sign In With Solana message right after connecting (domain 
 All calls are made by the server, never the app; the key never leaves `server/.env` and `grep -ri x-cg src/` finds nothing. Every call is logged (`GET /api/calls`).
 - `/simple/price`: the price at decision time. Older than 10 minutes, or an error, means SKIP "no fresh price"; we never buy blind.
 - `/coins/{id}/market_chart`: the 30-day average (the default ceiling) and the 365-day series for the backtest ([docs/RESULTS.md](docs/RESULTS.md)).
-- onchain token price and pool liquidity for SKR (needs the key; blocked, see above).
+- onchain token price, pool liquidity and pool OHLCV for SKR (devnet decision path tested end to end; mainnet SKR swap not built).
 - "Data by CoinGecko", linked, appears wherever data is shown (Plan, Heap, History, About, widget).
 
 ## How Solana Mobile is used

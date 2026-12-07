@@ -90,11 +90,11 @@ export function createApp(cfg: Config, cg: CoingeckoClient, store: Store, faucet
         const token = url.searchParams.get('token') ?? 'SOL'
         if (!isToken(token)) return json(res, 400, { error: 'token must be SOL or SKR' })
         const t = TOKENS[token]
-        if (!t.cgId) return json(res, 501, { error: 'no chart for this token until a CoinGecko key exists', attribution: ATTRIBUTION })
         const hit = chartCache.get(token)
         if (hit && Date.now() - hit.at < 600_000) return json(res, 200, hit.body)
         try {
-          const s = await cg.chartSeries(t.cgId, 30)
+          // SOL: market_chart; SKR: the deepest SKR pool's hourly onchain OHLCV
+          const s = t.cgId ? await cg.chartSeries(t.cgId, 30) : await cg.poolSeries((await cg.topPool(t.mint)).address)
           const step = Math.max(1, Math.floor(s.length / 120))
           const prices = s.filter((_, i) => i % step === 0 || i === s.length - 1).map((p) => [p.tsMs, Number(p.priceUsd.toPrecision(6))])
           const body = { token, days: 30, prices, attribution: ATTRIBUTION }

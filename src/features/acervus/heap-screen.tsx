@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import * as Linking from 'expo-linking'
-import { useRouter } from 'expo-router'
+import { useFocusEffect, useRouter } from 'expo-router'
 import { Text, View } from 'react-native'
 import { ApiError, getChart } from './api'
 import { signAndSendServerTx } from './sign-and-send'
@@ -22,6 +22,8 @@ export function HeapScreen() {
   const { plan, plans, selected, select, heap, history } = usePlanQueries(owner)
   const qc = useQueryClient()
   const [msg, setMsg] = useState<{ tone: 'info' | 'error'; text: string } | null>(null)
+  // a banner belongs to the action that made it: drop it when the user leaves this tab
+  useFocusEffect(useCallback(() => () => setMsg(null), []))
   const [pick, setPick] = useState<number | null>(null)
   const token = selected?.token ?? 'SOL'
   const chart = useQuery({ queryKey: ['chart', token], queryFn: () => getChart(token), enabled: !!selected, staleTime: 300_000, retry: 1 })

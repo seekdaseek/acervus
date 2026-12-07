@@ -129,3 +129,12 @@ UNTESTED: a scheduled (not manual) run; labels still say "week".
 ## Dec 7 2026: audit fixes (F1-F6), b7ebc31
 Done: SIWS owner auth, period accounting, register checked against chain, history needs owner, permissions stripped, template code and README removed, contact on privacy and terms. See AUDIT.md "FIXES" for evidence. Release asset v1.0.0 replaced (sha256 0eed4932...3ebd, digest verified). Tag v1.0.0 still points at 7611f2d (not moved).
 Open: natX scheduled run at 10:10 UTC after the redeploy (watcher scratchpad/watch-1010.sh); Seeker sign-in approval not independently confirmed.
+
+## Dec 7 2026: CoinGecko Analyst key, SKR path
+- Key in /opt/acervus/.env (COINGECKO_API_KEY len 27, COINGECKO_PLAN=pro, keyless removed; never printed). acervus cycled (delete, start, save): /api/health plan pro, keyConfigured true. SOL quote still works ($61.91, avg30d $72.66).
+- SKR: /api/quote?token=SKR = $0.008196, avg30d $0.009525 (pool OHLCV day). Top SKR pool VY1ZQXjq.. liquidity $463,677.76; impact of 5 USDC = 0.0022%, 25 USDC = 0.0108% (limit 1%), so thin_pool cannot fire live within the cap: unit tests only.
+- Dry runs via /api/decide: BUY under_ceiling, SKIP over_ceiling (ceiling 0.001), SKIP over_cap (25000).
+- Chart for SKR was 501 (no id); added poolSeries (ohlcv/hour limit 720) and the route now serves SKR. coingecko.test.ts +1 (105 tests, 101 pass, 0 fail, 4 skipped).
+- Emulator, real devnet: SKR plan granted, registered, Run now -> decision 14 BUY, tx 3UZjnC5N... finalized, Heap shows 610.044 SKR (test run, nothing swapped), chart with ceiling and dot.
+- Found while testing: tokens were random per server start (SESSION_SECRET unset), so every redeploy logged users out; I added SESSION_SECRET (43 chars, generated on the box, not printed) to the box .env and cycled acervus. A sign-in started before a restart is refused ("sign-in expired", logged as sign-in refused 401). Anyone signed in before 08:09 UTC must approve once more.
+- App: banners (red error from an earlier failed grant stayed on Heap) now clear when you leave the tab; new APK pending.
