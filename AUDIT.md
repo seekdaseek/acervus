@@ -59,3 +59,6 @@ New APK installed on the Seeker (natX). Heap (with chart, ceiling, Run now / Rev
 
 ## Scheduled run at ~10:10 UTC (natX plan 1)
 PENDING at the time of writing (06:47 UTC). A watcher is polling `/api/history`; the result is appended below.
+
+## Tag and Release (Dec 7)
+Tag v1.0.0 (annotated) moved from 7611f2d to b7ebc31 and force-pushed. `git rev-parse 'v1.0.0^{commit}'` = b7ebc3140a525bdac96dcab28f3566f0a88cae68; origin peeled ref `refs/tags/v1.0.0^{}` is the same; GitHub API resolves the tag object to the same commit. Release v1.0.0 (not draft) asset acervus-1.0.0-release.apk digest sha256:0eed493231df7a69d7815081db7d9e15614f10cb09ecb63a287e947713e33ebd = the local APK. Later commits (LOG/CHECKLIST/AUDIT notes) are docs only.
