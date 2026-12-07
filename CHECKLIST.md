@@ -14,3 +14,8 @@ The lines are the "what-wins checklist" from `RESEARCH-seeker.md` section 6 (lin
 | 9 | Fit: Solana Mobile pushes SKR and daily habits ("Seeker Season") | PARTIAL | Habit loop is on screen (next run, a reason per decision, local notification). SKR path blocked on the key (Dec 12 CoinGecko form) |
 
 Open items before submit: CoinGecko key for SKR, Pages site with privacy and terms (served from the server at /privacy and /terms now), dApp Store sign-in, video after the audit.
+
+## Added Dec 7 (audit fixes)
+- [ ] natX plan 1 scheduled run at ~10:10 UTC fired after the redeploy: history row id > 7 with ts >= 10:10 UTC and tx finalized (PENDING)
+- [x] New APK installed on the Seeker; Heap and History render live (sign-in approval on the Seeker itself not independently confirmed)
+- [x] Emulator full flow on the new APK: sign-in, Run now, Revoke, grant, register checked against chain

@@ -125,3 +125,7 @@ UNTESTED: a scheduled (not manual) run; labels still say "week".
 - Release APK rebuilt 4 times (same cert 189a7a46…c839eb); final sha256 91ea8c84…0d8463. Installed on the emulator and, with the owner's instruction, on the Seeker: the old install had a different signing key, so it was uninstalled first (app data only; wallets and plans are untouched). Connected the DAPP (natX) card in Seed Vault, nothing signed.
 - Screenshots dark and light, emulator and Seeker: `docs/screens/second-pass/`. Tap-for-reason tested on the emulator (cycles overlapping dots).
 - Docs: JUDGE_GUIDE cites the scheduled run, CHECKLIST.md, docs/VIDEO.md, privacy and terms served by the server.
+
+## Dec 7 2026: audit fixes (F1-F6), b7ebc31
+Done: SIWS owner auth, period accounting, register checked against chain, history needs owner, permissions stripped, template code and README removed, contact on privacy and terms. See AUDIT.md "FIXES" for evidence. Release asset v1.0.0 replaced (sha256 0eed4932...3ebd, digest verified). Tag v1.0.0 still points at 7611f2d (not moved).
+Open: natX scheduled run at 10:10 UTC after the redeploy (watcher scratchpad/watch-1010.sh); Seeker sign-in approval not independently confirmed.
