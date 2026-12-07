@@ -1,0 +1,8 @@
+12-07 13:04:50.383 D/WM-WorkerWrapper( 3875): Starting work for com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker
+12-07 13:04:50.785 I/WM-WorkerWrapper( 3875): Worker result SUCCESS for Work [ id=c639a320-4390-474d-a420-45c0f9dcdf2c, class=com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-07 13:05:20.469 I/WM-WorkerWrapper( 3648): Worker result SUCCESS for Work [ id=24130e1e-1802-48a2-a0b6-e902d289c643, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-07 13:09:46.724 D/WM-WorkerWrapper(32135): Starting work for expo.modules.backgroundtask.BackgroundTaskWork
+12-07 13:09:48.105 I/ReactNativeJS(32135): acervus-bg start
+12-07 13:09:48.755 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-07 13:09:48.780 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=01b1ba30-7b60-4cda-831d-bd9c22d5fc24, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-07 13:09:48.781 I/WM-WorkerWrapper(32135): Setting status to enqueued for cf6f772a-7d78-46b7-a28f-5480103a90c0

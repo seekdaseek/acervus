@@ -12,7 +12,9 @@ Steps, all over adb on the Seeker (SM02E4060327059):
 5. `seeker-background-job-logcat.txt`: `WM-WorkerWrapper Starting work for expo.modules.backgroundtask.BackgroundTaskWork`, `acervus-bg start`, `acervus-bg done notified=0 widgetUpdated=true`, `Worker result SUCCESS`, then the next run scheduled as job 1. The app was never opened in the foreground.
 6. Screenshot `seeker-widget-after-job.png`: the widget now reads "now $62.28", with the app closed. The numbers come from the server's heap response.
 
-Not shown: a run started by the 15-minute timer itself. Android decides when that fires; see the end of this file for what was observed.
+## Run started by the timer itself
+
+No adb command involved: the job re-enqueued after the forced run at 12:54:04 fired by itself 15 minutes later. `seeker-timer-fire-logcat.txt`: `acervus-bg start` at 13:09:48, `acervus-bg done notified=0 widgetUpdated=true`, `Worker result SUCCESS`, next run enqueued. Phone time (UTC+2). The app was in the background the whole time.
 
 ## Thin-pool refusal, live data
 
