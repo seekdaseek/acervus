@@ -62,3 +62,6 @@ PENDING at the time of writing (06:47 UTC). A watcher is polling `/api/history`;
 
 ## Tag and Release (Dec 7)
 Tag v1.0.0 (annotated) moved from 7611f2d to b7ebc31 and force-pushed. `git rev-parse 'v1.0.0^{commit}'` = b7ebc3140a525bdac96dcab28f3566f0a88cae68; origin peeled ref `refs/tags/v1.0.0^{}` is the same; GitHub API resolves the tag object to the same commit. Release v1.0.0 (not draft) asset acervus-1.0.0-release.apk digest sha256:0eed493231df7a69d7815081db7d9e15614f10cb09ecb63a287e947713e33ebd = the local APK. Later commits (LOG/CHECKLIST/AUDIT notes) are docs only.
+
+## Auth log lines (Dec 7, 07:03 UTC redeploy)
+Server now logs one line per auth event to the pm2 out log: `auth <ISO time> <route> wallet=<first 6>.. <result>`, results `sign-in verified`, `sign-in refused <status>`, `token ok`, `refused <status>`. Never the token or signature. Observed after redeploy: run-now with no token, verify with a bad signature and revoke-tx with a junk token each logged `refused 401` / `sign-in refused 401`. Find them: `ssh solwatch 'grep "^auth " /root/.pm2/logs/acervus-out.log | tail'`. Tests unchanged: 104 total, 100 pass, 0 fail, 4 skipped.

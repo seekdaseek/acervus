@@ -44,6 +44,11 @@ const isToken = (t: unknown): t is TokenSymbol => typeof t === 'string' && Objec
 
 export function createApp(cfg: Config, cg: CoingeckoClient, store: Store, faucet?: Faucet, planner?: Planner | null): Server {
   const lastRun = new Map<string, number>()
+  // one line per auth event: time, route, wallet prefix, result. Never the token or the signature.
+  const authLog = (route: string, owner: unknown, result: string): void => {
+    const w = typeof owner === 'string' ? owner.slice(0, 6) : '-'
+    console.log(`auth ${new Date().toISOString()} ${route} wallet=${w}.. ${result}`)
+  }
   const auth = new Auth({ domain: cfg.authDomain, chain: cfg.network, secret: cfg.sessionSecret })
   const chartCache = new Map<string, { at: number; body: unknown }>()
   return createServer(async (req, res) => {
@@ -124,7 +129,14 @@ export function createApp(cfg: Config, cg: CoingeckoClient, store: Store, faucet
       }
       if (req.method === 'POST' && url.pathname === '/api/auth/verify') {
         const b = (await readBody(req)) as { owner?: unknown; nonce?: unknown; signature?: unknown }
-        return json(res, 200, auth.verifySignature(b.owner, b.nonce, b.signature))
+        try {
+          const v = auth.verifySignature(b.owner, b.nonce, b.signature)
+          authLog(url.pathname, b.owner, 'sign-in verified')
+          return json(res, 200, v)
+        } catch (e) {
+          authLog(url.pathname, b.owner, `sign-in refused ${e instanceof HttpError ? e.status : 500}`)
+          throw e
+        }
       }
       if (url.pathname.startsWith('/api/plan') || url.pathname === '/api/heap') {
         if (!planner) return json(res, 503, { error: 'plans are off: set EXECUTOR_KEYPAIR (or FAUCET_KEYPAIR) and TUSD_MINT' })
@@ -136,7 +148,13 @@ export function createApp(cfg: Config, cg: CoingeckoClient, store: Store, faucet
         if (req.method === 'POST') {
           const b = (await readBody(req)) as Record<string, unknown>
           // every state-changing call must come from the wallet it names: a token for wallet A is refused for wallet B
-          auth.require(req.headers.authorization, b.owner)
+          try {
+            auth.require(req.headers.authorization, b.owner)
+            authLog(url.pathname, b.owner, 'token ok')
+          } catch (e) {
+            authLog(url.pathname, b.owner, `refused ${e instanceof HttpError ? e.status : 500}`)
+            throw e
+          }
           if (url.pathname === '/api/plan/grant-tx') return json(res, 200, await planner.grantTx(b))
           if (url.pathname === '/api/plan/register') return json(res, 200, await planner.registerPlan(b))
           if (url.pathname === '/api/plan/revoke-tx') return json(res, 200, await planner.revokeTx(b.owner, b.planId))
