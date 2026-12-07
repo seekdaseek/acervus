@@ -138,3 +138,9 @@ Open: natX scheduled run at 10:10 UTC after the redeploy (watcher scratchpad/wat
 - Emulator, real devnet: SKR plan granted, registered, Run now -> decision 14 BUY, tx 3UZjnC5N... finalized, Heap shows 610.044 SKR (test run, nothing swapped), chart with ceiling and dot.
 - Found while testing: tokens were random per server start (SESSION_SECRET unset), so every redeploy logged users out; I added SESSION_SECRET (43 chars, generated on the box, not printed) to the box .env and cycled acervus. A sign-in started before a restart is refused ("sign-in expired", logged as sign-in refused 401). Anyone signed in before 08:09 UTC must approve once more.
 - App: banners (red error from an earlier failed grant stayed on Heap) now clear when you leave the tab; new APK pending.
+
+## Dec 7 ~13:00 Chisinau: 1.0.2, background job and thin-pool proof
+- Found on the Seeker: `dumpsys jobscheduler` listed no WorkManager job for acervus. Cause: registerBackgroundCheck ran only after a new grant, and the task was defined in a screen file. Fix: task defined from index.js, job registered on every start when a wallet is stored, log lines `acervus-bg ...`.
+- Build 1.0.2 (versionCode 3), same cert, no storage or DUMP permissions, sha256 088397aa91190eeff1c77531e96cc32c714889dec5ba8f202b9813a208850a3c. Installed on the Seeker and the emulator.
+- Seeker: job registered, widget placed, forced run with the app closed: `acervus-bg done notified=0 widgetUpdated=true`, widget "now $62.09" became "now $62.28". Files in docs/proof/.
+- Thin pool: docs/proof/thin-pool.txt, live SKR pool $464,076, 4,641 USDC refused thin_pool at 2.00%; cap lifted in the script only.

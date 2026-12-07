@@ -1,0 +1,22 @@
+(node:2928340) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ran at 2026-12-07T10:40:04.190Z
+source: CoinGecko onchain (plan pro, key set), Data by CoinGecko
+SKR mint SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3
+SKR price from /onchain/simple/networks/solana/token_price: $0.008212899073826174
+deepest pool from /onchain/networks/solana/tokens/{mint}/pools: VY1ZQXjqBwvuWgVfTfhqanJe96GGoQrX7xZZDrWPGiT
+pool liquidity (reserve_in_usd): $464076.13
+impact limit: 1%  ->  largest amount accepted: about $2320.38 (amount / (liquidity / 2))
+
+case: too large
+  request: token SKR, weeklyUsdc 4641, ceilingUsd 0.01643 (twice the price, so the ceiling is not the reason)
+  response: {"action":"SKIP","code":"thin_pool","reason":"SKR pool too thin: 4641 USDC would move it about 2.00%, limit 1%","priceUsd":0.008212899073826174}
+case: control, 25 USDC
+  request: token SKR, weeklyUsdc 25, ceilingUsd 0.01643 (twice the price, so the ceiling is not the reason)
+  response: {"action":"BUY","code":"under_ceiling","reason":"SKR was $0.00821, under your ceiling $0.0164","priceUsd":0.008212899073826174}
+
+CoinGecko calls made: /onchain/simple/networks/solana/token_price/SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3 200 | /onchain/networks/solana/tokens/SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3/pools 200
+
+--- same amount against the live server, POST https://acervus.ochinimus.app/api/decide (caps in force: the cap check runs before the pool check) ---
+{"decision": {"action": "SKIP", "code": "over_cap", "reason": "weekly amount 4641 USDC is over the 25 USDC cap"}, "priceUsd": 0.008212899073826174}
+Reading: on the live server the weekly cap (25 USDC on devnet, 5 on mainnet) refuses first, so the thin-pool check cannot fire live while the SKR pool is this deep. It is the second line of defence, shown above with the cap lifted in the script only.

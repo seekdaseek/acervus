@@ -7,14 +7,19 @@ import { pushWidget } from './widget'
 
 export const TASK = 'acervus-decisions'
 
+// Defined at module load, and this module is imported from index.js: the headless run that WorkManager starts
+// loads only the entry file, so a task defined inside a screen would not exist there.
 TaskManager.defineTask(TASK, async () => {
+  console.log('acervus-bg start')
   try {
     const owner = kv.getString('owner')
-    if (!owner) return BackgroundTask.BackgroundTaskResult.Success
-    await notifyNewDecisions((await getHistory(owner)).decisions)
-    pushWidget(await getHeap(owner))
+    if (!owner) { console.log('acervus-bg no owner stored, nothing to do'); return BackgroundTask.BackgroundTaskResult.Success }
+    const fresh = await notifyNewDecisions((await getHistory(owner)).decisions)
+    const widget = pushWidget(await getHeap(owner))
+    console.log(`acervus-bg done notified=${fresh} widgetUpdated=${widget}`)
     return BackgroundTask.BackgroundTaskResult.Success
-  } catch {
+  } catch (e) {
+    console.log(`acervus-bg failed ${e instanceof Error ? e.message : String(e)}`)
     return BackgroundTask.BackgroundTaskResult.Failed
   }
 })
@@ -22,5 +27,6 @@ TaskManager.defineTask(TASK, async () => {
 export async function registerBackgroundCheck() {
   try {
     if (!(await TaskManager.isTaskRegisteredAsync(TASK))) await BackgroundTask.registerTaskAsync(TASK, { minimumInterval: 15 })
-  } catch { /* background tasks unavailable: the app still checks when opened */ }
+    console.log('acervus-bg registered')
+  } catch (e) { console.log(`acervus-bg register failed ${e instanceof Error ? e.message : String(e)}`) /* the app still checks when opened */ }
 }

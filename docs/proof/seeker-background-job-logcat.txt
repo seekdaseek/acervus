@@ -1,0 +1,11 @@
+12-07 12:54:02.671 D/WM-SystemJobService(32135): onStartJob for WorkGenerationalId(workSpecId=81f47bba-0edc-4c91-8cbd-4b741be80512, generation=0)
+12-07 12:54:02.684 D/WM-Processor(32135): Processor: processing WorkGenerationalId(workSpecId=81f47bba-0edc-4c91-8cbd-4b741be80512, generation=0)
+12-07 12:54:02.695 D/WM-WorkerWrapper(32135): Starting work for expo.modules.backgroundtask.BackgroundTaskWork
+12-07 12:54:04.260 I/ReactNativeJS(32135): acervus-bg start
+12-07 12:54:04.930 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-07 12:54:04.950 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=81f47bba-0edc-4c91-8cbd-4b741be80512, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-07 12:54:04.952 I/WM-WorkerWrapper(32135): Setting status to enqueued for 01b1ba30-7b60-4cda-831d-bd9c22d5fc24
+12-07 12:54:04.954 D/WM-Processor(32135): Processor 81f47bba-0edc-4c91-8cbd-4b741be80512 executed; reschedule = false
+12-07 12:54:04.954 D/WM-SystemJobService(32135): 81f47bba-0edc-4c91-8cbd-4b741be80512 executed on JobScheduler
+12-07 12:54:04.962 D/WM-GreedyScheduler(32135): Cancelling work ID 81f47bba-0edc-4c91-8cbd-4b741be80512
+12-07 12:54:04.967 D/WM-SystemJobScheduler(32135): Scheduling work ID 01b1ba30-7b60-4cda-831d-bd9c22d5fc24Job ID 1

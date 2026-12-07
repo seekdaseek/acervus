@@ -11,7 +11,7 @@ Price-aware stacking on a Solana Seeker. You sign **once** in Seed Vault: an amo
 - **Mainnet:** the pull+swap path (Jupiter) is written and its swap half is simulated against live mainnet state ([docs/mainnet-swap-simulation.md](docs/mainnet-swap-simulation.md)). It has **never run with real money**; hard cap 5 USDC per week in code.
 - **SKR stacking runs on devnet only.** The CoinGecko Analyst key is installed (Dec 7): SKR price from the onchain token-price endpoint, pool depth from the deepest SKR pool, a 30-day average ceiling and the Heap chart from that pool's OHLCV. A real SKR plan was granted, registered, run and finalized on devnet (JUDGE_GUIDE section 2b). Mainnet SKR buys are not built: the server refuses them with `swap_not_built` and pulls nothing. The thin-pool refusal is covered by unit tests only, because the live SKR pool (about $464k) is deep enough for the 25 USDC cap.
 - **Seeker Genesis Token perk:** one plan per wallet; a wallet holding a Seeker Genesis Token can run two. Checked on mainnet by the server (`server/src/sgt.ts`), tested in `server/src/planner.test.ts`. Live check with a real holder wallet: the endpoint returns limit 2 for it and limit 1 for the Seeker wallet used for the live plan (which does not hold one).
-- The widget and the 15-minute background task are built; they have not been seen firing on the Seeker.
+- The widget and the 15-minute background task work on the Seeker as of build 1.0.2 (logcat and screenshots in `docs/proof/`). Build 1.0.1 did not register the job for a wallet that already had a plan; update to 1.0.2.
 
 ## Setup
 

@@ -91,6 +91,6 @@ The app type-checks: `npm ci && npx tsc --noEmit`.
 
 - The mainnet pull+swap as one transaction has never run, not even in simulation (no mainnet grant exists, no funded wallet). Only the swap half is simulated.
 - On devnet a buy is pull-only: tokens move into the user's stash account, nothing is swapped. Every devnet screen says so.
-- SKR buys exist on devnet only (pull, no swap). On mainnet the server refuses an SKR buy (`swap_not_built`) and pulls nothing. The thin-pool refusal has unit tests but was never triggered live: the SKR pool holds about $464k, so even the 25 USDC cap moves it 0.011%.
-- The widget and the 15-minute background task were built and are unit-checked; they have not been seen firing on the Seeker.
+- SKR buys exist on devnet only (pull, no swap). On mainnet the server refuses an SKR buy (`swap_not_built`) and pulls nothing. The thin-pool refusal is shown with live CoinGecko data for the real SKR pool in `docs/proof/thin-pool.txt` (4,641 USDC refused, "would move it about 2.00%, limit 1%"), but only with the per-week cap lifted in a script: on the live server the cap refuses first, because the pool holds about $464k and even 25 USDC moves it 0.011%.
+- The background task and widget were seen working on the Seeker in build 1.0.2 (`docs/proof/`): the WorkManager job ran with the app closed, logged `widgetUpdated=true` and the widget on the home screen changed. That run was started with `cmd jobscheduler run -f`, the same worker the 15-minute timer runs; build 1.0.1 never registered the job for a wallet that already had a plan, which is fixed in 1.0.2. Android decides when the timer itself fires.
 - The live devnet plan is one wallet. It shows the loop works, not that it scales.
