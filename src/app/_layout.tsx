@@ -34,18 +34,18 @@ function AppTabs() {
         name="index"
         options={{
           tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'calendar' : 'calendar-outline'} size={size} />
-          ),
-          title: 'Plan',
-        }}
-      />
-      <Tabs.Screen
-        name="heap"
-        options={{
-          tabBarIcon: ({ color, focused, size }) => (
             <Ionicons color={color as string} name={focused ? 'layers' : 'layers-outline'} size={size} />
           ),
           title: 'Heap',
+        }}
+      />
+      <Tabs.Screen
+        name="plan"
+        options={{
+          tabBarIcon: ({ color, focused, size }) => (
+            <Ionicons color={color as string} name={focused ? 'calendar' : 'calendar-outline'} size={size} />
+          ),
+          title: 'Plan',
         }}
       />
       <Tabs.Screen

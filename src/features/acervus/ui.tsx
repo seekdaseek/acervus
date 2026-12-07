@@ -1,8 +1,10 @@
 import * as Linking from 'expo-linking'
 import { Pressable, Text, View } from 'react-native'
 import type { PropsWithChildren } from 'react'
-import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
+import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import type { Attribution, Plan } from './api'
+import { getHealth } from './api'
 
 export function Card({ title, children }: PropsWithChildren<{ title?: string }>) {
   return (
@@ -26,22 +28,8 @@ export const Big = ({ children }: PropsWithChildren) => <Text className="text-[4
 
 export const COLORS = { heap: '#E0A33A', buy: '#3DBE8B', skip: '#8A97A6', pull: '#E0A33A' } as const
 
-/** Heap as bars, one per period: filled = bought, hollow = skipped, faint = still to come. */
-export function HeapBars({ bought, skipped, total }: { bought: number; skipped: number; total: number }) {
-  const n = Math.max(total, bought + skipped, 1)
-  const cells = Array.from({ length: Math.min(n, 52) }, (_, i) => (i < bought + skipped ? (i < bought ? 'bought' : 'skipped') : 'left'))
-  // order: decisions are interleaved in time, but the bar shows counts, so bought first then skipped
-  return (
-    <View accessibilityLabel={`${bought} bought, ${skipped} skipped, ${Math.max(n - bought - skipped, 0)} to come`} className="flex-row flex-wrap items-end gap-1">
-      {cells.map((c, i) => (
-        <View key={i} style={{ width: 10, height: c === 'bought' ? 28 : 18, borderRadius: 4, borderWidth: c === 'skipped' ? 2 : 0, borderColor: COLORS.skip, backgroundColor: c === 'bought' ? COLORS.heap : c === 'left' ? 'rgba(138,151,166,0.25)' : 'transparent' }} />
-      ))}
-    </View>
-  )
-}
-
 export function Chip({ kind }: { kind: 'buy' | 'pull' | 'skip' }) {
-  const label = kind === 'buy' ? 'BUY' : kind === 'pull' ? 'PULL' : 'SKIP'
+  const label = kind === 'buy' ? 'BUY' : kind === 'pull' ? 'TEST BUY' : 'SKIP'
   const color = COLORS[kind]
   return (
     <View style={{ backgroundColor: color + '26', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 }}>
@@ -68,7 +56,7 @@ export function ConnectGate({ connect }: { connect: () => Promise<unknown> }) {
   return (
     <View className="gap-4">
       <Body>Connect your Seeker wallet to start. Nothing moves until you approve a plan.</Body>
-      <WalletUiConnectButton connect={connect} size="lg">Connect Wallet</WalletUiConnectButton>
+      <Btn label="Connect wallet" onPress={() => { void connect().catch(() => undefined) }} />
     </View>
   )
 }
@@ -88,11 +76,47 @@ export const Btn = (p: { label: string; onPress: () => void; busy?: boolean; var
 import { ScrollView } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-/** The four screens have no navigation header, so keep content clear of the status bar. */
+/** Slim top line: the wordmark, and on devnet a small tappable chip instead of a warning card. */
+export function Header() {
+  const health = useQuery({ queryKey: ['health'], queryFn: getHealth, staleTime: 60_000 })
+  const [open, setOpen] = useState(false)
+  const devnet = health.data?.network === 'devnet'
+  return (
+    <View className="gap-2">
+      <View className="flex-row items-center justify-between">
+        <Text className="text-lg font-bold tracking-wide text-neutral-900 dark:text-neutral-50">acervus</Text>
+        {devnet ? (
+          <Pressable accessibilityRole="button" accessibilityLabel="Devnet: test network" onPress={() => setOpen((x) => !x)}
+            className="rounded-full border border-[#C98A1B] px-3 py-1 dark:border-[#E0A33A]">
+            <Text className="text-xs font-bold tracking-widest text-[#C98A1B] dark:text-[#E0A33A]">DEVNET</Text>
+          </Pressable>
+        ) : null}
+      </View>
+      {devnet && open ? <Body muted>Test network, test token ({health.data?.stable.symbol}), no real money. Buys move the test token into a stash account; nothing is swapped.</Body> : null}
+    </View>
+  )
+}
+
+/** A card whose body opens on tap. */
+export function Collapsible({ title, children }: PropsWithChildren<{ title: string }>) {
+  const [open, setOpen] = useState(false)
+  return (
+    <View className="gap-3 rounded-3xl bg-[#F4F1EA] p-5 dark:bg-[#14171C]">
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen((x) => !x)} className="flex-row items-center justify-between">
+        <Text className="flex-1 text-base font-semibold text-neutral-900 dark:text-neutral-50">{title}</Text>
+        <Text className="text-lg text-neutral-500 dark:text-neutral-400">{open ? '–' : '+'}</Text>
+      </Pressable>
+      {open ? <View className="gap-3">{children}</View> : null}
+    </View>
+  )
+}
+
+/** The screens have no navigation header, so keep content clear of the status bar. */
 export function Page({ children }: PropsWithChildren) {
   const insets = useSafeAreaInsets()
   return (
     <ScrollView className="flex-1 bg-white dark:bg-[#0B0D10]" contentContainerStyle={{ paddingTop: insets.top + 12, paddingHorizontal: 16, paddingBottom: 24, gap: 16 }} keyboardShouldPersistTaps="handled">
+      <Header />
       {children}
     </ScrollView>
   )

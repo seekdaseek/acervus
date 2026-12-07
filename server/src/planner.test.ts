@@ -100,7 +100,7 @@ test('second run in the same week: the program refuses, recorded as SKIP week_al
   r.chain.setPull({ ok: false, code: 'week_already_pulled', detail: 'Custom 400' })
   const out = await r.planner.runNow(OWNER)
   assert.equal(out.decision.code, 'week_already_pulled'); assert.equal(out.txSignature, null)
-  const h = await r.planner.heap(OWNER); assert.equal(h.weeksBought, 1); assert.equal(h.weeksSkipped, 1)
+  const h = await r.planner.heap(OWNER); assert.equal(h.weeksBought, 1); assert.equal(h.weeksSkipped, 0) // a refusal is not a skipped period
 })
 
 test('mainnet BUY on SOL: one pull+swap transaction, recorded as mainnet_swap with its signature', async () => {

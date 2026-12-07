@@ -47,3 +47,16 @@ Banners for devnet and for failures stay explicit. A prettier screen must not hi
 ## Widget
 
 Same dark card as the app's dark mode, amber hero (heap size), CoinGecko attribution kept. Restyled in XML only (colors, radius, outline, letter-spaced title); not placed on a home screen, not seen on the Seeker.
+
+## Second pass (dark-first, Heap as home)
+
+Review of the first pass said it was not at winning level. Changes, all in the app and the server:
+
+1. **Heap is the home screen** (first tab, opens on launch). One hero, "0.0163 SOL" under a small "Stacked" label, with average cost against SOL now and the difference in percent. Under it the key visual: 30 days of CoinGecko SOL price (`GET /api/chart`, `market_chart` hourly, thinned to about 120 points, cached 10 minutes), the ceiling as a dashed amber line, one dot per decision (filled green = bought, hollow slate = skipped), tap a dot to see the reason; tapping overlapping dots cycles through them. "Data by CoinGecko" sits under the chart. The old bar row (which drew a stray "0" between bars) is gone.
+2. **Devnet** is a small DEVNET chip in the header of every screen (tap it for one sentence), not a card. The enforcement text moved to About, "How the cap is enforced" (tap to open). Plan keeps one line: "Capped on-chain. Revoke any time."
+3. **History**: a strip of four numbers on top (bought, skipped, spent, stacked), rows grouped by day (Today, Yesterday, dates), and an empty state that says what will appear and when the first run is.
+4. **Copy**: "SOL: skipped this run" became "Skipped: SOL above your ceiling" or the real reason; devnet buys read "0.5 tUSD set aside" under a TEST BUY chip; "pull", "period amount" and "delegation" are gone from the main screens. A refused repeat pull is not counted as a skipped period and gets no dot on the chart (it still shows in History).
+5. **Chrome**: dark surface #0B0D10 under the tab bar too, amber for the active tab, the stock blue Connect button replaced by the amber one.
+
+Screenshots: `docs/screens/second-pass/`, dark and light, emulator (`emu-*`) and the Seeker (`seeker-*`, 1200x2670), with the same live plan.
+Not done: the widget is still unseen on a home screen; one dot is shown where two decisions fall within minutes of each other (tap cycles).

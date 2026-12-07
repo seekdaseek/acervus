@@ -105,6 +105,15 @@ export class CoingeckoClient {
     return j.prices.map(([tsMs, priceUsd]) => ({ tsMs, priceUsd }))
   }
 
+  /** /coins/{id}/market_chart for the chart: hourly points for 2-90 days, oldest first */
+  async chartSeries(cgId: string, days: number): Promise<Array<{ tsMs: number; priceUsd: number }>> {
+    const j = await this.get<{ prices?: Array<[number, number]> }>(
+      `/coins/${encodeURIComponent(cgId)}/market_chart?vs_currency=usd&days=${days}`,
+    )
+    if (!j.prices || j.prices.length < 2) throw new CgError(200, `no series for ${cgId}`)
+    return j.prices.map(([tsMs, priceUsd]) => ({ tsMs, priceUsd }))
+  }
+
   /** 30-day average of the daily closes (needs >= 20 points, else throws) */
   async average30d(cgId: string): Promise<number> {
     const s = await this.dailySeries(cgId, 30)

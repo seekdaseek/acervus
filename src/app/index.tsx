@@ -1,5 +1,6 @@
-import { PlanScreen } from '@/features/acervus/plan-screen'
+import { HeapScreen } from '@/features/acervus/heap-screen'
 
-export default function Plan() {
-  return <PlanScreen />
+// Heap is the home screen.
+export default function Home() {
+  return <HeapScreen />
 }

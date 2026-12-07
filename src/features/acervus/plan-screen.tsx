@@ -11,9 +11,9 @@ import { baseToUi, runAt, unitOf, usd } from './format'
 import { ensureNotificationPermission } from './notify'
 import { registerBackgroundCheck } from './background'
 
-const GRANT_SENTENCE = (dec: number, delegated: string | null, lifetime: string) =>
-  `One signature. The cap is enforced twice: by the subscription program's record (amount per period, end date) and by the token allowance, which this same transaction lowers to the plan's lifetime total (${baseToUi(lifetime, dec)}).` +
-  (delegated ? ` Read back from chain after signing: delegatedAmount = ${baseToUi(delegated, dec)}.` : '')
+const CAPPED = 'Capped on-chain. Revoke any time.'
+const approvedLine = (dec: number, delegated: string | null, label: string) =>
+  `Approved. ${CAPPED}${delegated ? ` The wallet's allowance is now ${baseToUi(delegated, dec)} ${label}.` : ''}`
 
 export function PlanScreen() {
   const { wallet, client, owner, health, mismatch, cluster } = useAcervus()
@@ -56,7 +56,7 @@ export function PlanScreen() {
       return { g, reg, signature }
     },
     onSuccess: async ({ g, reg }) => {
-      setReadBack(GRANT_SENTENCE(dec, reg.delegatedAmountBase, g.lifetimeTotalBase))
+      setReadBack(approvedLine(dec, reg.delegatedAmountBase, label))
       await qc.invalidateQueries()
       void ensureNotificationPermission().then(registerBackgroundCheck)
     },
@@ -69,7 +69,6 @@ export function PlanScreen() {
   return (
     <Page>
       {mismatch ? <Notice tone="warn">The server runs on {health.data?.network} but the app is on {cluster.id}. Switching to match the server.</Notice> : null}
-      {health.data?.network === 'devnet' ? <Notice tone="info">Devnet mode: no real money. The stable token here is “{health.data.stable.name}”, a devnet test token, never USDC. Buys are pull-only, with no swap.</Notice> : null}
       {health.isError ? <Notice tone="error">Cannot reach the acervus server. Check the server address under About.</Notice> : null}
 
       {plans.map((active, i) => (
@@ -79,7 +78,7 @@ export function PlanScreen() {
           <Row k="Ceiling" v={usd(active.ceilingUsd)} />
           <Row k="Next run" v={active.nextRunTs ? runAt(active.nextRunTs, health.data?.periodS) : '—'} />
           <Row k="Ends" v={runAt(active.expiryTs, health.data?.periodS)} />
-          <Body muted>See Heap to run {u.thisOne} now or revoke.</Body>
+          <Body muted>Run now or revoke from the Heap tab.</Body>
         </Card>
       ))}
       {meta?.sgt ? <Notice tone="info">Seeker Genesis Token found: this wallet can run two plans at once.</Notice> : null}
@@ -114,7 +113,7 @@ export function PlanScreen() {
           </Card>
 
           <Card title="One approval">
-            <Body>{GRANT_SENTENCE(dec, null, String(Math.round((valid ? weeklyNum * weeksNum : 0) * 10 ** dec)))}</Body>
+            <Body>One signature. {CAPPED}</Body>
             <Btn label="Approve once" busy={grant.isPending} disabled={!valid || mismatch} onPress={() => grant.mutate()} />
           </Card>
         </>

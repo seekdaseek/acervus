@@ -118,3 +118,10 @@ UNTESTED: a scheduled (not manual) run; labels still say "week".
 - nextRunTs now equals the boundary runDue uses (it was 100 s earlier).
 - Release signing: keystore + gradle properties under /Volumes/D/_keys/acervus/ (mode 600, outside the repo); scripts/apply-release-signing.py patches the generated android/. Signed APK release/acervus-1.0.0-release.apk, cert CN=ochinimus O=seekdaseek, SHA-256 189a7a46...c839eb, versionName 1.0.0 (app.json version added). Not installed on the Seeker.
 - Not submitted anywhere. Listing draft: docs/STORE-LISTING.md.
+
+## Second design pass (Dec 7)
+- Heap is the home screen (30-day CoinGecko chart via new `GET /api/chart`, ceiling line, decision dots with tap-for-reason), DEVNET chip in the header, cap text moved to About "How the cap is enforced", History with summary strip and day groups, copy pass, branded Connect button. Bar row removed. A refused repeat pull no longer counts as a skipped period (`planner.heap`, test updated) and gets no chart dot.
+- Server deployed twice to the VPS (dist swapped, `pm2 delete` + `start` + `save`, only acervus touched): chart, then /privacy and /terms. Live plan 1 untouched (2 buys). Scheduled run Dec 7 04:11:39 UTC, tx 5P3zsdNy, verified finalized on devnet.
+- Release APK rebuilt 4 times (same cert 189a7a46…c839eb); final sha256 91ea8c84…0d8463. Installed on the emulator and, with the owner's instruction, on the Seeker: the old install had a different signing key, so it was uninstalled first (app data only; wallets and plans are untouched). Connected the DAPP (natX) card in Seed Vault, nothing signed.
+- Screenshots dark and light, emulator and Seeker: `docs/screens/second-pass/`. Tap-for-reason tested on the emulator (cycles overlapping dots).
+- Docs: JUDGE_GUIDE cites the scheduled run, CHECKLIST.md, docs/VIDEO.md, privacy and terms served by the server.

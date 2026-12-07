@@ -59,3 +59,5 @@ export const getPlans = (owner: string) => api<Plans>(`/api/plans?owner=${owner}
 const pq = (planId?: number | null) => (planId ? `&plan=${planId}` : '')
 export const getHeap = (owner: string, planId?: number | null) => api<Heap>(`/api/heap?owner=${owner}${pq(planId)}`)
 export const getHistory = (owner: string, planId?: number | null) => api<{ decisions: DecisionRow[]; attribution: Attribution }>(`/api/history?owner=${owner}${pq(planId)}`)
+export interface Chart { token: string; days: number; prices: Array<[number, number]>; attribution: Attribution }
+export const getChart = (token: string) => api<Chart>(`/api/chart?token=${token}`)

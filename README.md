@@ -1,11 +1,12 @@
 # acervus
 
-Price-aware stacking on a Solana Seeker. You sign **once** in Seed Vault: an amount per period, how many periods, and the highest price you will pay. A capped allowance on Solana lets our server pull that amount each period, and it buys only if the CoinGecko price is under your ceiling. Over the ceiling it skips and tells you why. Four screens (Plan, Heap, History, About), a home-screen widget, local notifications. Built for the Long Tail hackathon, Seeker track.
+Price-aware stacking on a Solana Seeker. You sign **once** in Seed Vault: an amount per period, how many periods, and the highest price you will pay. A capped allowance on Solana lets our server pull that amount each period, and it buys only if the CoinGecko price is under your ceiling. Over the ceiling it skips and tells you why. Four screens (Heap is the home screen with a 30-day price chart, your ceiling and a dot per decision; then Plan, History, About), a home-screen widget, local notifications. Built for the Long Tail hackathon, Seeker track.
 
 **Judges: start with [JUDGE_GUIDE.md](JUDGE_GUIDE.md)** (every claim, with the link or command that shows it, and a list of what is NOT proven).
 
 ## State, said plainly
 
+- Privacy and terms: https://acervus.ochinimus.app/privacy and /terms. The APK is attached to the GitHub Release.
 - **Live now: Solana devnet**, server https://acervus.ochinimus.app, plan period 6 hours so a judge sees many runs in a day. The stable token is "acervus test dollar" (tUSD), a devnet test token, never USDC. A devnet buy is **pull only, no swap**, and every devnet screen says so.
 - **Mainnet:** the pull+swap path (Jupiter) is written and its swap half is simulated against live mainnet state ([docs/mainnet-swap-simulation.md](docs/mainnet-swap-simulation.md)). It has **never run with real money**; hard cap 5 USDC per week in code.
 - **SKR stacking is blocked until a CoinGecko key exists.** The SKR price comes from CoinGecko's onchain endpoint, which needs a key; the Analyst key has not been claimed. The SKR option exists in the app and server but has not been tested.

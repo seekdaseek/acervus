@@ -238,7 +238,8 @@ export class Planner {
     const plan = this.planOf(ownerIn, planId)
     const rows = this.rowsOf(plan)
     const bought = rows.filter((r) => r.action === 'BUY' && r.tx_signature)
-    const skipped = rows.filter((r) => r.action === 'SKIP')
+    // a refused second pull in the same period is not a skipped period, so it is not counted
+    const skipped = rows.filter((r) => r.action === 'SKIP' && r.code !== 'week_already_pulled')
     const spent = bought.reduce((a, r) => a + r.weekly_usdc, 0)
     // what the pulls would have bought at the decision price; labelled simulated on devnet (nothing is swapped there)
     const notional = bought.reduce((a, r) => a + (r.price_usd ? r.weekly_usdc / r.price_usd : 0), 0)

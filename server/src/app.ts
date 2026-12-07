@@ -23,13 +23,33 @@ async function readBody(req: IncomingMessage): Promise<unknown> {
   }
   return chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {}
 }
+const PAGE = (title: string, body: string) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} · acervus</title><style>body{font:16px/1.55 system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem;color:#14171c;background:#fff}@media(prefers-color-scheme:dark){body{color:#f3f4f6;background:#0b0d10}a{color:#e0a33a}}h1{font-size:1.6rem}h2{font-size:1.1rem;margin-top:1.6rem}</style></head><body><h1>${title}</h1>${body}<p><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p></body></html>`
+const PRIVACY = PAGE('Privacy', `<p><em>Applies to the acervus app (app.ochinimus.acervus) and the server at acervus.ochinimus.app.</em></p>
+<h2>What the app sends</h2><p>Your wallet address (public) and the plan you choose (token, amount per period, number of periods, price ceiling). The server uses them to read your plan and run it.</p>
+<h2>What the server keeps</h2><p>Your wallet address, your plan, and each decision it makes for you (time, price, buy or skip, the reason, the transaction signature). It keeps no name, no email, no phone number, and no advertising or analytics identifiers. The app has no analytics.</p>
+<h2>What we never have</h2><p>Your private keys. Signing happens in your wallet (Seed Vault on a Seeker). The server can only pull what your signed allowance permits, and you can revoke it from the app at any time.</p>
+<h2>Prices</h2><p>Prices come from CoinGecko through our server. The app holds no API key. Data by CoinGecko.</p>
+<h2>Notifications</h2><p>Notifications are created on your device. No push service is used.</p>
+<h2>Network providers</h2><p>Requests pass through Cloudflare, which may log your IP address as part of normal operation. We do not use it to identify you.</p>
+<h2>Deleting your data</h2><p>Revoke the plan in the app to end the permission on chain. Plan and decision records are kept on the server while the service runs; ask to have your wallet's records deleted through the support contact on the dApp Store listing.</p>`)
+const TERMS = PAGE('Terms', `<p><em>acervus is a hackathon build. Read this before you use it.</em></p>
+<h2>What it is</h2><p>A tool that, after you approve a capped allowance in your wallet, buys a token for you only when the CoinGecko price is under the ceiling you set, and otherwise skips and says why.</p>
+<h2>Test network</h2><p>The current build runs on Solana devnet with a test token. No real money is used, nothing is swapped, and the "stacked" figure is what each test buy would have bought. Mainnet buys are written and the swap leg has been simulated only; it has not run with real funds.</p>
+<h2>No advice</h2><p>acervus is not investment advice. A price ceiling does not make a purchase profitable; a past backtest does not predict the future.</p>
+<h2>Your funds, your limits</h2><p>The allowance you sign is capped at the plan total and expires on the plan's end date. You can revoke it at any time in the app. You are responsible for the plan you approve.</p>
+<h2>No warranty</h2><p>The service is provided as is, may be down, may be wrong when its data source is, and may be changed or stopped. To the extent the law allows, we are not liable for losses from using it.</p>`)
 const isToken = (t: unknown): t is TokenSymbol => typeof t === 'string' && Object.hasOwn(TOKENS, t)
 
 export function createApp(cfg: Config, cg: CoingeckoClient, store: Store, faucet?: Faucet, planner?: Planner | null): Server {
   const lastRun = new Map<string, number>()
+  const chartCache = new Map<string, { at: number; body: unknown }>()
   return createServer(async (req, res) => {
     try {
       const url = new URL(req.url ?? '/', 'http://x')
+      if (req.method === 'GET' && (url.pathname === '/privacy' || url.pathname === '/terms')) {
+        res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' })
+        return void res.end(url.pathname === '/privacy' ? PRIVACY : TERMS)
+      }
       if (req.method === 'GET' && url.pathname === '/api/health') {
         const devnetMode = cfg.network === 'devnet'
         return json(res, 200, {
@@ -55,6 +75,26 @@ export function createApp(cfg: Config, cg: CoingeckoClient, store: Store, faucet
           return json(res, 200, { token, priceUsd: q.priceUsd, asOfMs: q.asOfMs, avg30dUsd: avg30d, attribution: ATTRIBUTION })
         } catch {
           return json(res, 502, { error: 'no fresh price', attribution: ATTRIBUTION })
+        }
+      }
+      if (req.method === 'GET' && url.pathname === '/api/chart') {
+        // 30 days of CoinGecko prices for the Heap chart, thinned to about 120 points; cached 10 minutes so the app cannot drain the CoinGecko budget
+        const token = url.searchParams.get('token') ?? 'SOL'
+        if (!isToken(token)) return json(res, 400, { error: 'token must be SOL or SKR' })
+        const t = TOKENS[token]
+        if (!t.cgId) return json(res, 501, { error: 'no chart for this token until a CoinGecko key exists', attribution: ATTRIBUTION })
+        const hit = chartCache.get(token)
+        if (hit && Date.now() - hit.at < 600_000) return json(res, 200, hit.body)
+        try {
+          const s = await cg.chartSeries(t.cgId, 30)
+          const step = Math.max(1, Math.floor(s.length / 120))
+          const prices = s.filter((_, i) => i % step === 0 || i === s.length - 1).map((p) => [p.tsMs, Number(p.priceUsd.toPrecision(6))])
+          const body = { token, days: 30, prices, attribution: ATTRIBUTION }
+          chartCache.set(token, { at: Date.now(), body })
+          return json(res, 200, body)
+        } catch {
+          if (hit) return json(res, 200, hit.body)
+          return json(res, 502, { error: 'no chart data right now', attribution: ATTRIBUTION })
         }
       }
       if (req.method === 'POST' && url.pathname === '/api/decide') {
