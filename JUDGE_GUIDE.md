@@ -78,6 +78,8 @@ The app type-checks: `npm ci && npx tsc --noEmit`.
 | `/api/history` needs an owner | `curl -s -o /dev/null -w '%{http_code}' https://acervus.ochinimus.app/api/history` prints 400 |
 | The release manifest requests no storage or DUMP permission | `aapt dump permissions acervus-<version>-release.apk` on the APK of the latest Release (plugin `plugins/with-strip-permissions.js`) |
 
+Reads are open on purpose: plan, history and heap are readable by anyone who knows the wallet address (`GET /api/plans`, `/api/plan`, `/api/heap`, `/api/history` need only `owner`), the same data that is public on-chain for that wallet. Only the write routes need the sign-in token. This is stated on /privacy. It also means the background job and the widget carry no token. Test: `server/src/security.test.ts` ("token expiry"); live: `docs/proof/read-routes-need-no-token.txt`.
+
 ## 7. Seeker Genesis Token perk
 
 | Claim | Check |
