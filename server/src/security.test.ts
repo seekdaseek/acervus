@@ -6,6 +6,7 @@ import { createApp } from './app.js'
 import { newWallet, signIn, type TestWallet } from './auth-testkit.js'
 import { CoingeckoClient } from './coingecko.js'
 import { loadConfig } from './config.js'
+import { Auth } from './auth.js'
 import { Store } from './db.js'
 import { Planner, type PlanChain } from './planner.js'
 
@@ -13,8 +14,8 @@ const MINT = '11111111111111111111111111111112'
 const NOW = 1_800_000_000_000
 const clock = { t: NOW }
 
-function rig() {
-  const cfg = loadConfig({ COINGECKO_API_KEY: 'K', ACERVUS_NETWORK: 'devnet' })
+function rig(env: Record<string, string> = {}) {
+  const cfg = loadConfig({ COINGECKO_API_KEY: 'K', ACERVUS_NETWORK: 'devnet', ...env })
   const store = new Store(':memory:')
   const px = { price: 100, avg: 120 }
   const fetchFn = (async (url: string) => {
@@ -148,5 +149,34 @@ test('F3: /api/history needs an owner: none or a bad one is 400, and no row of a
     assert.equal((await fetch(`${base}/api/history?owner=nope`)).status, 400)
     const mine = (await (await fetch(`${base}/api/history?owner=${A.address}`)).json()) as { decisions: Array<{ owner: string }> }
     assert.deepEqual(mine.decisions.map((d) => d.owner), [A.address])
+  } finally { srv.close() }
+})
+
+test('token expiry: an expired write token is refused (401); the read routes the background job uses answer with no token and with an expired one', async () => {
+  const SECRET = 'test-secret-test-secret-test-secret-1234'
+  const r = rig({ SESSION_SECRET: SECRET }); const { srv, base } = await serve(r); const A = newWallet()
+  try {
+    // a token issued by the same server secret 5 hours ago: past the 4 h life
+    const old = new Auth({ domain: r.cfg.authDomain, chain: r.cfg.network, secret: SECRET, now: () => Date.now() - 5 * 3_600_000 })
+    const n = old.issueNonce(A.address)
+    const expired = old.verifySignature(A.address, n.nonce, A.sign(n.message)).token
+    const fresh = await signIn(base, A)
+    // control: a fresh token passes the auth check on a write route (the route then fails on its own business rules, not with 401/403)
+    const ok = await fetch(base + '/api/plan/run-now', { method: 'POST', body: JSON.stringify(plan(A.address)), headers: { authorization: `Bearer ${fresh}` } })
+    assert.ok(ok.status !== 401 && ok.status !== 403, `fresh token gave ${ok.status}`)
+    for (const p of ['/api/plan/grant-tx', '/api/plan/register', '/api/plan/run-now', '/api/plan/revoke-tx', '/api/plan/revoked']) {
+      const res = await fetch(base + p, { method: 'POST', body: JSON.stringify(plan(A.address)), headers: { authorization: `Bearer ${expired}` } })
+      assert.equal(res.status, 401, `expired token on ${p}`)
+    }
+    // reads need no token at all: the background job sends none
+    r.store.addDecision({ ts: NOW, token: 'SOL', action: 'SKIP', code: 'over_ceiling', reason: 'x', priceUsd: 1, ceilingUsd: 1, weeklyUsdc: 1, owner: A.address })
+    for (const headers of [{}, { authorization: `Bearer ${expired}` }, { authorization: 'Bearer junk' }] as Array<Record<string, string>>) {
+      for (const p of ['/api/history', '/api/plans', '/api/heap']) {
+        const res = await fetch(`${base}${p}?owner=${A.address}`, { headers })
+        assert.notEqual(res.status, 401, `${p} must not need a token`)
+        assert.notEqual(res.status, 403, `${p} must not need a token`)
+      }
+      assert.equal((await fetch(`${base}/api/history?owner=${A.address}`, { headers })).status, 200)
+    }
   } finally { srv.close() }
 })

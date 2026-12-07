@@ -1,0 +1,1 @@
+last app open: 2026-12-07 13:53 phone time (UTC+2) = 11:53 UTC (the am start at the beginning of the c6-close recording; Home pressed after, app not opened again). Proof window: any timer fire after 17:53 phone time (15:53 UTC).

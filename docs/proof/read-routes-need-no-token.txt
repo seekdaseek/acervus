@@ -1,0 +1,9 @@
+Live server, 2026-12-07T11:50:11Z. Read routes the background job calls, with no token, and with a junk bearer token:
+GET /api/history?owner=natX  [no header]  -> 200
+GET /api/heap?owner=natX  [no header]  -> 200
+GET /api/plans?owner=natX  [no header]  -> 200
+GET /api/history?owner=natX  [authorization: Bearer junk]  -> 200
+GET /api/heap?owner=natX  [authorization: Bearer junk]  -> 200
+GET /api/plans?owner=natX  [authorization: Bearer junk]  -> 200
+Write route, no token:
+POST /api/plan/run-now  -> 401
