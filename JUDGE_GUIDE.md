@@ -3,6 +3,7 @@
 Each row is a claim, then the link, file or command that shows it. Commands need only `curl` (and Node 22+ for the tests). Nothing here needs a key.
 What is NOT proven is listed at the bottom, so you do not have to hunt for it.
 
+Latest build: the newest Release at https://github.com/seekdaseek/acervus/releases/latest (every build gets a new patch tag; v1.0.0 is kept as history). Install the APK from there and compare its sha256 with the Release's asset digest.
 Live server: https://acervus.ochinimus.app (devnet, plan period 6 hours). Wallet used for the live plan: natX `ASCQRp616JVQKMpynYfcPVdKPext719WUf7CuFcnnatX` on a Solana Seeker, signed through Seed Vault.
 Test token: "acervus test dollar" (tUSD), mint `DF5ByiAg86BX1bGFch4wZpRqyxUSmJctbaWnKGAaRURT`. It is a devnet test token, never USDC.
 
@@ -75,7 +76,7 @@ The app type-checks: `npm ci && npx tsc --noEmit`.
 | A manual run that skips cannot cost a period its scheduled run | test "a manual SKIP does not cost the period its scheduled run" |
 | Register keeps only a plan that matches the delegation record on chain (amount per period, period length, end date) | test "register refuses a plan that differs from the grant on chain"; code `Planner.registerPlan` |
 | `/api/history` needs an owner | `curl -s -o /dev/null -w '%{http_code}' https://acervus.ochinimus.app/api/history` prints 400 |
-| The release manifest requests no storage or DUMP permission | `aapt dump permissions release/acervus-1.0.0-release.apk` (plugin `plugins/with-strip-permissions.js`) |
+| The release manifest requests no storage or DUMP permission | `aapt dump permissions acervus-<version>-release.apk` on the APK of the latest Release (plugin `plugins/with-strip-permissions.js`) |
 
 ## 7. Seeker Genesis Token perk
 

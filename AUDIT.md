@@ -73,3 +73,6 @@ Server now logs one line per auth event to the pm2 out log: `auth <ISO time> <ro
 - App change: status banners clear when leaving a tab (a red error from an earlier failed grant used to stay on Heap).
 - Server tests: 105 total, 101 pass, 0 fail, 4 skipped.
 - Rebuilt release APK sha256 `90c7a0511e9c82388893230fecedb5365ce8a78f4f13674521d63ab28a586971` (replaces 0eed4932...), same cert (189a7a46...c839eb), no READ_EXTERNAL_STORAGE / WRITE_EXTERNAL_STORAGE / DUMP; installed on the Seeker and the emulator.
+
+## Release v1.0.1 (Dec 7)
+v1.0.0 and its asset are left untouched as history (the asset there is the older build `0eed4932...`; later builds were not tagged). New build: versionName 1.0.1, versionCode 2, same signing cert (189a7a46...c839eb), no storage or DUMP permissions, installed on the Seeker (`dumpsys` versionName 1.0.1, versionCode 2) and the emulator. Tag v1.0.1 and its Release are created by a normal push; asset digest check below.

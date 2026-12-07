@@ -76,3 +76,6 @@ AI assistance: this project was built with Claude Code as a coding assistant.
 ## Credit
 
 Built on the solana-mobile `expo-kit-wallet` template (the first commit in this repo is that template, untouched).
+
+## Releases
+The signed release APK is attached to the newest GitHub Release (https://github.com/seekdaseek/acervus/releases/latest). Every new build gets a new patch tag (v1.0.1, v1.0.2, ...); older tags and their APKs are kept as history and never moved.

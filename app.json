@@ -1,6 +1,6 @@
 {
   "expo": {
-    "version": "1.0.0",
+    "version": "1.0.1",
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
@@ -12,6 +12,7 @@
         "android.permission.SYSTEM_ALERT_WINDOW"
       ],
       "package": "app.ochinimus.acervus",
+      "versionCode": 2,
       "predictiveBackGestureEnabled": false
     },
     "experiments": {
