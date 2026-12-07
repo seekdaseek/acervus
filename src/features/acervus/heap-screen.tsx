@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import * as Linking from 'expo-linking'
 import { useRouter } from 'expo-router'
 import { Text, View } from 'react-native'
-import { api, ApiError, getChart } from './api'
+import { ApiError, getChart } from './api'
 import { signAndSendServerTx } from './sign-and-send'
 import { useAcervus, usePlanQueries } from './use-acervus'
 import { Attrib, Big, Body, Btn, Card, Chip, ConnectGate, Notice, Page, PlanPicker, Row } from './ui'
@@ -17,7 +17,7 @@ export function explorer(sig: string, net?: string, cluster?: string) {
 
 /** Home screen: what you have stacked, what it cost against now, and the 30-day picture with every decision on it. */
 export function HeapScreen() {
-  const { wallet, client, owner, net, cluster, health } = useAcervus()
+  const { wallet, client, owner, net, cluster, health, post } = useAcervus()
   const router = useRouter()
   const { plan, plans, selected, select, heap, history } = usePlanQueries(owner)
   const qc = useQueryClient()
@@ -31,15 +31,15 @@ export function HeapScreen() {
   useEffect(() => { setPick(null) }, [selected?.id])
 
   const run = useMutation({
-    mutationFn: () => api<{ decision: { action: string; reason: string }; txSignature: string | null }>('/api/plan/run-now', { method: 'POST', body: { owner, planId: selected?.id } }),
+    mutationFn: () => post<{ decision: { action: string; reason: string }; txSignature: string | null }>('/api/plan/run-now', { planId: selected?.id }),
     onSuccess: async (r) => { setMsg({ tone: 'info', text: `${r.decision.action === 'BUY' ? 'Bought' : 'Skipped'}: ${r.decision.reason}` }); setPick(null); await qc.invalidateQueries() },
     onError: (e) => setMsg({ tone: 'error', text: e instanceof ApiError ? e.message : String(e) }),
   })
   const revoke = useMutation({
     mutationFn: async () => {
-      const t = await api<{ transactionBase64: string }>('/api/plan/revoke-tx', { method: 'POST', body: { owner, planId: selected?.id } })
+      const t = await post<{ transactionBase64: string }>('/api/plan/revoke-tx', { planId: selected?.id })
       await signAndSendServerTx({ base64: t.transactionBase64, signTransactions: wallet.signTransactions, client })
-      return api('/api/plan/revoked', { method: 'POST', body: { owner, planId: selected?.id } })
+      return post('/api/plan/revoked', { planId: selected?.id })
     },
     onSuccess: async () => { setMsg({ tone: 'info', text: 'Revoked. The server can no longer buy from your wallet.' }); await qc.invalidateQueries() },
     onError: (e) => setMsg({ tone: 'error', text: e instanceof ApiError ? e.message : e instanceof Error ? e.message : String(e) }),

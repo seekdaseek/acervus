@@ -66,9 +66,6 @@ function AppTabs() {
           title: 'About',
         }}
       />
-      <Tabs.Screen name="wallet" options={{ href: null }} />
-      <Tabs.Screen name="tools" options={{ href: null }} />
-      <Tabs.Screen name="settings" options={{ href: null }} />
     </Tabs>
   )
 }

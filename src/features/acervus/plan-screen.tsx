@@ -16,7 +16,7 @@ const approvedLine = (dec: number, delegated: string | null, label: string) =>
   `Approved. ${CAPPED}${delegated ? ` The wallet's allowance is now ${baseToUi(delegated, dec)} ${label}.` : ''}`
 
 export function PlanScreen() {
-  const { wallet, client, owner, health, mismatch, cluster } = useAcervus()
+  const { wallet, client, owner, health, mismatch, cluster, post } = useAcervus()
   const { plans, meta } = usePlanQueries(owner)
   const qc = useQueryClient()
   const [token, setToken] = useState<'SOL' | 'SKR'>('SOL')
@@ -48,11 +48,9 @@ export function PlanScreen() {
     mutationFn: async () => {
       setMsg(null); setReadBack(null)
       const body = { owner, token, weeklyUsdc: weeklyNum, weeks: weeksNum, ceilingUsd: ceilingNum }
-      const g = await api<GrantTx>('/api/plan/grant-tx', { method: 'POST', body })
+      const g = await post<GrantTx>('/api/plan/grant-tx', body)
       const signature = await signAndSendServerTx({ base64: g.transactionBase64, signTransactions: wallet.signTransactions, client })
-      const reg = await api<{ planId: number; delegatedAmountBase: string }>('/api/plan/register', {
-        method: 'POST', body: { ...body, nonce: g.nonce, delegationPda: g.delegationPda, expiryTs: g.expiryTs, signature },
-      })
+      const reg = await post<{ planId: number; delegatedAmountBase: string }>('/api/plan/register', { ...body, nonce: g.nonce, delegationPda: g.delegationPda, expiryTs: g.expiryTs, signature })
       return { g, reg, signature }
     },
     onSuccess: async ({ g, reg }) => {

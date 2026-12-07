@@ -33,6 +33,8 @@ export interface PlanChain {
   buildGrant(t: { owner: string; mint: string; nonce: bigint; weeklyBase: bigint; expiryTs: bigint }): Promise<{ transactionBase64: string; delegationPda: string; allowance: bigint | null }>
   /** the delegation addresses the owner has granted to our delegatee on this mint */
   delegationsFor(owner: string, mint: string): Promise<string[]>
+  /** the on-chain record of one of the owner's delegations to our delegatee (what the program will enforce), or null */
+  delegationRecord(owner: string, mint: string, pda: string): Promise<{ amountPerPeriod: string | null; periodLengthS: number | null; expiryTs: number | null } | null>
   /** the token allowance the grant left: what the user's token account shows as delegated */
   delegatedAmount(owner: string, mint: string): Promise<{ delegate: string | null; delegatedAmount: string | null }>
   ensureStash(owner: string, mint: string, existing: string | null): Promise<string>
@@ -108,10 +110,20 @@ export class Planner {
     await this.checkQuota(p.owner)
     const live = await this.chain.delegationsFor(p.owner, this.mint)
     if (!live.includes(body.delegationPda)) throw new HttpError(409, 'that grant is not on chain (yet)')
+    // The plan we keep must be the plan the program will enforce: amount per period, period length and end date come from the
+    // on-chain record, never from the request. A mismatch means the body lies about what the user signed.
+    const rec = await this.chain.delegationRecord(p.owner, this.mint, body.delegationPda)
+    if (!rec) throw new HttpError(409, 'that grant is not on chain (yet)')
+    const wantBase = BigInt(Math.round(p.weeklyUsdc * 1e6)).toString()
+    if (rec.amountPerPeriod !== wantBase) throw new HttpError(409, `the plan does not match the grant on chain: amount per period is ${rec.amountPerPeriod ?? 'unknown'}, not ${wantBase}`)
+    if (rec.periodLengthS !== this.cfg.periodS) throw new HttpError(409, `the plan does not match the grant on chain: period is ${rec.periodLengthS ?? 'unknown'} s, not ${this.cfg.periodS}`)
+    const nowS = Math.floor(this.now() / 1000)
+    const endWant = p.weeks * this.cfg.periodS
+    if (rec.expiryTs == null || rec.expiryTs < nowS + endWant - 3600 || rec.expiryTs > nowS + endWant + 120) throw new HttpError(409, 'the plan does not match the grant on chain: the end date differs from the number of periods')
     const allowance = await this.chain.delegatedAmount(p.owner, this.mint)
     const id = this.store.addPlan({
       createdAt: this.now(), owner: p.owner, token: p.token, mint: this.mint, weeklyUsdc: p.weeklyUsdc, ceilingUsd: p.ceilingUsd, weeks: p.weeks,
-      nonce: body.nonce, delegationPda: body.delegationPda, expiryTs: Number(typeof body.expiryTs === 'number' ? body.expiryTs : 0),
+      nonce: body.nonce, delegationPda: body.delegationPda, expiryTs: rec.expiryTs,
       grantSig: typeof body.signature === 'string' ? body.signature : null,
     })
     return { planId: id, delegatedAmountBase: allowance.delegatedAmount, delegate: allowance.delegate }
@@ -193,11 +205,16 @@ export class Planner {
       const idx = Math.floor((nowS - start) / periodS)
       if (idx < 1) continue // period 0 is the grant's own; the user can run it by hand
       const from = (start + idx * periodS) * 1000
-      const rows = (this.store.decisions(500, p.owner) as Array<{ plan_id: number | null; ts: number; code: string }>).filter((r) => r.plan_id === p.id && r.ts >= from)
+      const rows = (this.store.decisions(500, p.owner) as Array<{ plan_id: number | null; ts: number; code: string; action: string; tx_signature: string | null; src: string | null }>).filter((r) => r.plan_id === p.id && r.ts >= from)
+      // Only a landed pull (or the program saying this period was already pulled) uses the period up. A manual SKIP must not
+      // cost the user the scheduled run; a scheduled decision (SKIP included) is final for the period, so a tick every 10 minutes is safe.
+      const consumed = rows.some((r) => (r.action === 'BUY' && r.tx_signature) || r.code === 'week_already_pulled')
       const failed = rows.filter((r) => r.code === 'pull_failed').length
-      if (rows.length - failed > 0 || failed >= 3) continue
+      const scheduledDone = rows.some((r) => r.src === 'scheduled' && r.code !== 'pull_failed')
+      if (consumed || scheduledDone || failed >= 3) continue
       try {
         const r = await this.runNow(p.owner, p.id)
+        this.store.setSource(r.decisionId, 'scheduled')
         out.push({ owner: p.owner, action: r.decision.action, code: r.decision.code })
       } catch { out.push({ owner: p.owner, action: 'ERROR', code: 'run_failed' }) }
     }
@@ -267,6 +284,10 @@ export class SolanaPlanChain implements PlanChain {
   }
   async delegationsFor(owner: string, mint: string) {
     return (await listDelegations(this.rpc, owner as Address)).filter((d) => d.mint === mint && d.delegatee === this.delegatee.address).map((d) => d.address as string)
+  }
+  async delegationRecord(owner: string, mint: string, pda: string) {
+    const d = (await listDelegations(this.rpc, owner as Address)).find((x) => x.address === pda && x.mint === mint && x.delegatee === this.delegatee.address)
+    return d ? { amountPerPeriod: d.amountPerPeriod, periodLengthS: d.periodLengthS, expiryTs: d.expiryTs } : null
   }
   async delegatedAmount(owner: string, mint: string) {
     const a = await readAta(this.rpc, await userAtaOf(owner as Address, mint as Address))

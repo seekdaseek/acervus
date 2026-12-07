@@ -54,7 +54,7 @@ export class Store implements CallLog {
     this.migrate()
   }
   private migrate(): void {
-    for (const col of ['owner TEXT', 'plan_id INTEGER', 'tx_signature TEXT', 'mode TEXT']) {
+    for (const col of ['owner TEXT', 'plan_id INTEGER', 'tx_signature TEXT', 'mode TEXT', 'src TEXT']) {
       try { this.db.exec(`ALTER TABLE decisions ADD COLUMN ${col}`) } catch { /* already there */ }
     }
   }
@@ -84,6 +84,8 @@ export class Store implements CallLog {
         .run(d.ts, d.token, d.action, d.code, d.reason, d.priceUsd, d.ceilingUsd, d.weeklyUsdc, d.owner ?? null, d.planId ?? null, d.txSignature ?? null, d.mode ?? null).lastInsertRowid,
     )
   }
+  /** mark a decision as made by the scheduler (anything else is a manual run) */
+  setSource(id: number, src: 'scheduled'): void { this.db.prepare('UPDATE decisions SET src = ? WHERE id = ?').run(src, id) }
   /** A BUY that turned into a pull (tx + mode) or into a SKIP after the chain said no. */
   updateDecision(id: number, u: { action?: string; code?: string; reason?: string; txSignature?: string | null; mode?: string | null }): void {
     const cur = this.db.prepare('SELECT action, code, reason, tx_signature, mode FROM decisions WHERE id = ?').get(id) as { action: string; code: string; reason: string; tx_signature: string | null; mode: string | null }

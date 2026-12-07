@@ -48,7 +48,8 @@
       "expo-background-task",
       "expo-notifications",
       "./plugins/with-local-cleartext.js",
-      "./plugins/with-keep-workmanager.js"
+      "./plugins/with-keep-workmanager.js",
+      "./plugins/with-strip-permissions.js"
     ],
     "scheme": "acervus",
     "slug": "acervus",

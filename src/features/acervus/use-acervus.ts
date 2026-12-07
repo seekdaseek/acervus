@@ -5,6 +5,7 @@ import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
 import { getHealth, getHeap, getHistory, getPlans, kv } from './api'
 import { notifyNewDecisions } from './notify'
 import { pushWidget } from './widget'
+import { authedPost, ensureSession } from './session'
 
 /** Wallet + cluster + the server's network, and whether they agree. */
 export function useAcervus() {
@@ -17,6 +18,10 @@ export function useAcervus() {
   const clusterIsMainnet = /mainnet/i.test(cluster.id) && !clusterIsDevnet
   const mismatch = net ? (net === 'devnet' ? !clusterIsDevnet : !clusterIsMainnet) : false
   useEffect(() => { if (owner) kv.set('owner', owner) }, [owner])
+  // one Sign In With Solana right after connecting; a refusal is not fatal, the first action asks again
+  useEffect(() => { if (owner) void ensureSession(owner, wallet.signMessages).catch(() => undefined) }, [owner]) // eslint-disable-line react-hooks/exhaustive-deps
+  /** POST to a route that needs the wallet's sign-in (grant, register, run now, revoke) */
+  const post = <T,>(path: string, body: Record<string, unknown>) => authedPost<T>(owner as string, wallet.signMessages, path, body)
   // The cluster follows the server: the server says which network its plans live on, so the app switches to it by itself.
   // A local validator cluster (emulator testing) is left alone.
   useEffect(() => {
@@ -27,7 +32,7 @@ export function useAcervus() {
     if (!target.isEnabled && net === 'mainnet') updateClusterUrl(want, 'https://api.mainnet-beta.solana.com')
     setCluster(want)
   }, [net, mismatch, cluster.url, clusters, setCluster, updateClusterUrl])
-  return { wallet, client, cluster, owner, health, net, mismatch }
+  return { wallet, client, cluster, owner, health, net, mismatch, post }
 }
 
 /** All of the wallet's active plans (one, or two for a Seeker Genesis Token holder) and the one on screen. */

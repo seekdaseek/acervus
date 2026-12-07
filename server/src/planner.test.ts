@@ -5,6 +5,7 @@ import { createApp } from './app.js'
 import { CoingeckoClient } from './coingecko.js'
 import { loadConfig } from './config.js'
 import { Store } from './db.js'
+import { newWallet, signIn } from './auth-testkit.js'
 import { Planner, WEEK_S, type PlanChain, type PullResult, type SwapResult } from './planner.js'
 
 const OWNER = 'ASCQRp616JVQKMpynYfcPVdKPext719WUf7CuFcnnatX'
@@ -26,14 +27,16 @@ function rig(opts: { network?: 'devnet' | 'mainnet'; price?: number; avg?: numbe
   const calls: string[] = []
   let onChain = opts.onChain ?? true
   let grants = 0
+  const recs = new Map<string, { amountPerPeriod: string; periodLengthS: number; expiryTs: number }>()
   let pullResult: PullResult = opts.pull ?? { ok: true, signature: 'pullsig1' }
   let swapResult: SwapResult = opts.swap ?? { ok: true, signature: 'swapsig1', outBase: 80_000_000n, impliedPriceUsd: 62.5 }
   const chain: PlanChain & { setOnChain(v: boolean): void; setPull(p: PullResult): void; setSwap(s: SwapResult): void; calls: string[] } = {
     calls,
     setOnChain: (v) => { onChain = v }, setPull: (p) => { pullResult = p }, setSwap: (x) => { swapResult = x },
     async swapBuy() { calls.push('swap'); return swapResult },
-    async buildGrant(t) { calls.push(`grant ${t.weeklyBase} ${t.expiryTs}`); return { transactionBase64: 'AAAA', delegationPda: `PDA${++grants}`, allowance: t.weeklyBase * 4n } },
+    async buildGrant(t) { calls.push(`grant ${t.weeklyBase} ${t.expiryTs}`); recs.set(`PDA${grants + 1}`, { amountPerPeriod: t.weeklyBase.toString(), periodLengthS: cfg.periodS, expiryTs: Number(t.expiryTs) }); return { transactionBase64: 'AAAA', delegationPda: `PDA${++grants}`, allowance: t.weeklyBase * 4n } },
     async delegationsFor() { return onChain ? Array.from({ length: Math.max(grants, 1) }, (_, i) => `PDA${i + 1}`) : [] },
+    async delegationRecord(_o, _m, pda) { return onChain ? (recs.get(pda) ?? null) : null },
     async delegatedAmount() { return { delegate: onChain ? 'AUTH' : null, delegatedAmount: onChain ? '20000000' : '0' } },
     async ensureStash(_o, _m, ex) { calls.push('stash'); return ex ?? 'STASH1' },
     async pull() { calls.push('pull'); return pullResult },
@@ -138,20 +141,22 @@ test('revoke: tx built, then closed only once the delegation is really gone', as
 test('HTTP: plan routes, 404 without a plan, 429 on rapid run-now, history is per wallet', async () => {
   const r = rig(); const srv = createApp(r.cfg, r.cg, r.store, undefined, r.planner).listen(0, '127.0.0.1')
   await new Promise((x) => srv.once('listening', x)); const base = `http://127.0.0.1:${(srv.address() as AddressInfo).port}`
-  const post = (p: string, b: unknown) => fetch(base + p, { method: 'POST', body: JSON.stringify(b) })
+  const w = newWallet(); const W = w.address; const token = await signIn(base, w)
+  const post = (p: string, b: unknown) => fetch(base + p, { method: 'POST', body: JSON.stringify(b), headers: { authorization: `Bearer ${token}` } })
+  const wb = (o: Record<string, unknown> = {}) => body({ owner: W, ...o })
   try {
-    assert.equal((await fetch(`${base}/api/plan?owner=${OWNER}`)).status, 404)
-    const g = (await (await post('/api/plan/grant-tx', body())).json()) as { nonce: string; delegationPda: string; expiryTs: number }
-    assert.equal((await post('/api/plan/register', { ...body(), nonce: g.nonce, delegationPda: g.delegationPda, expiryTs: g.expiryTs })).status, 200)
-    assert.equal((await post('/api/plan/grant-tx', body({ weeklyUsdc: 99 }))).status, 400)
-    const run = await post('/api/plan/run-now', { owner: OWNER }); assert.equal(run.status, 200)
+    assert.equal((await fetch(`${base}/api/plan?owner=${W}`)).status, 404)
+    const g = (await (await post('/api/plan/grant-tx', wb())).json()) as { nonce: string; delegationPda: string; expiryTs: number }
+    assert.equal((await post('/api/plan/register', { ...wb(), nonce: g.nonce, delegationPda: g.delegationPda, expiryTs: g.expiryTs })).status, 200)
+    assert.equal((await post('/api/plan/grant-tx', wb({ weeklyUsdc: 99 }))).status, 400)
+    const run = await post('/api/plan/run-now', { owner: W }); assert.equal(run.status, 200)
     assert.equal(((await run.json()) as { decision: { action: string } }).decision.action, 'BUY')
-    assert.equal((await post('/api/plan/run-now', { owner: OWNER })).status, 429)
-    const hist = (await (await fetch(`${base}/api/history?owner=${OWNER}`)).json()) as { decisions: unknown[] }
+    assert.equal((await post('/api/plan/run-now', { owner: W })).status, 429)
+    const hist = (await (await fetch(`${base}/api/history?owner=${W}`)).json()) as { decisions: unknown[] }
     assert.equal(hist.decisions.length, 1)
     const none = (await (await fetch(`${base}/api/history?owner=11111111111111111111111111111112`)).json()) as { decisions: unknown[] }
     assert.equal(none.decisions.length, 0)
-    const heap = (await (await fetch(`${base}/api/heap?owner=${OWNER}`)).json()) as { attribution: { text: string }; weeksBought: number }
+    const heap = (await (await fetch(`${base}/api/heap?owner=${W}`)).json()) as { attribution: { text: string }; weeksBought: number }
     assert.deepEqual([heap.attribution.text, heap.weeksBought], ['Data by CoinGecko', 1])
   } finally { srv.close() }
 })

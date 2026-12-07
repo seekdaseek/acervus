@@ -1,11 +1,13 @@
 // Minimal JSON API on node:http. The app only ever talks to this; the CoinGecko key never leaves the server.
 import { createServer, type IncomingMessage, type Server } from 'node:http'
+import { isAddress } from '@solana/kit'
 import { ATTRIBUTION, CoingeckoClient, TOKENS, type TokenSymbol } from './coingecko.js'
 import type { Config } from './config.js'
 import type { Store } from './db.js'
 import { evaluate } from './evaluate.js'
 import { TUSD, type Faucet } from './faucet.js'
 import { HttpError, type Planner } from './planner.js'
+import { Auth } from './auth.js'
 
 export const MAINNET_USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
 
@@ -31,17 +33,18 @@ const PRIVACY = PAGE('Privacy', `<p><em>Applies to the acervus app (app.ochinimu
 <h2>Prices</h2><p>Prices come from CoinGecko through our server. The app holds no API key. Data by CoinGecko.</p>
 <h2>Notifications</h2><p>Notifications are created on your device. No push service is used.</p>
 <h2>Network providers</h2><p>Requests pass through Cloudflare, which may log your IP address as part of normal operation. We do not use it to identify you.</p>
-<h2>Deleting your data</h2><p>Revoke the plan in the app to end the permission on chain. Plan and decision records are kept on the server while the service runs; ask to have your wallet's records deleted through the support contact on the dApp Store listing.</p>`)
+<h2>Deleting your data</h2><p>Revoke the plan in the app to end the permission on chain. Plan and decision records are kept on the server while the service runs; ask to have your wallet's records deleted at the contact below.</p><h2>Contact</h2><p>ochinimus&#64;gmail&#46;com</p>`)
 const TERMS = PAGE('Terms', `<p><em>acervus is a hackathon build. Read this before you use it.</em></p>
 <h2>What it is</h2><p>A tool that, after you approve a capped allowance in your wallet, buys a token for you only when the CoinGecko price is under the ceiling you set, and otherwise skips and says why.</p>
 <h2>Test network</h2><p>The current build runs on Solana devnet with a test token. No real money is used, nothing is swapped, and the "stacked" figure is what each test buy would have bought. Mainnet buys are written and the swap leg has been simulated only; it has not run with real funds.</p>
 <h2>No advice</h2><p>acervus is not investment advice. A price ceiling does not make a purchase profitable; a past backtest does not predict the future.</p>
 <h2>Your funds, your limits</h2><p>The allowance you sign is capped at the plan total and expires on the plan's end date. You can revoke it at any time in the app. You are responsible for the plan you approve.</p>
-<h2>No warranty</h2><p>The service is provided as is, may be down, may be wrong when its data source is, and may be changed or stopped. To the extent the law allows, we are not liable for losses from using it.</p>`)
+<h2>No warranty</h2><p>The service is provided as is, may be down, may be wrong when its data source is, and may be changed or stopped. To the extent the law allows, we are not liable for losses from using it.</p><h2>Contact</h2><p>ochinimus&#64;gmail&#46;com</p>`)
 const isToken = (t: unknown): t is TokenSymbol => typeof t === 'string' && Object.hasOwn(TOKENS, t)
 
 export function createApp(cfg: Config, cg: CoingeckoClient, store: Store, faucet?: Faucet, planner?: Planner | null): Server {
   const lastRun = new Map<string, number>()
+  const auth = new Auth({ domain: cfg.authDomain, chain: cfg.network, secret: cfg.sessionSecret })
   const chartCache = new Map<string, { at: number; body: unknown }>()
   return createServer(async (req, res) => {
     try {
@@ -115,6 +118,14 @@ export function createApp(cfg: Config, cg: CoingeckoClient, store: Store, faucet
         const status = r.code === 'bad_wallet' ? 400 : r.code === 'disabled' ? 404 : r.code === 'send_failed' ? 502 : 429
         return json(res, status, r)
       }
+      if (req.method === 'POST' && url.pathname === '/api/auth/nonce') {
+        const b = (await readBody(req)) as { owner?: unknown }
+        return json(res, 200, auth.issueNonce(b.owner))
+      }
+      if (req.method === 'POST' && url.pathname === '/api/auth/verify') {
+        const b = (await readBody(req)) as { owner?: unknown; nonce?: unknown; signature?: unknown }
+        return json(res, 200, auth.verifySignature(b.owner, b.nonce, b.signature))
+      }
       if (url.pathname.startsWith('/api/plan') || url.pathname === '/api/heap') {
         if (!planner) return json(res, 503, { error: 'plans are off: set EXECUTOR_KEYPAIR (or FAUCET_KEYPAIR) and TUSD_MINT' })
         const owner = url.searchParams.get('owner')
@@ -124,6 +135,8 @@ export function createApp(cfg: Config, cg: CoingeckoClient, store: Store, faucet
         if (req.method === 'GET' && url.pathname === '/api/heap') return json(res, 200, { ...(await planner.heap(owner, planId)), attribution: ATTRIBUTION })
         if (req.method === 'POST') {
           const b = (await readBody(req)) as Record<string, unknown>
+          // every state-changing call must come from the wallet it names: a token for wallet A is refused for wallet B
+          auth.require(req.headers.authorization, b.owner)
           if (url.pathname === '/api/plan/grant-tx') return json(res, 200, await planner.grantTx(b))
           if (url.pathname === '/api/plan/register') return json(res, 200, await planner.registerPlan(b))
           if (url.pathname === '/api/plan/revoke-tx') return json(res, 200, await planner.revokeTx(b.owner, b.planId))
@@ -139,7 +152,11 @@ export function createApp(cfg: Config, cg: CoingeckoClient, store: Store, faucet
         }
         return json(res, 404, { error: 'not found' })
       }
-      if (req.method === 'GET' && url.pathname === '/api/history') return json(res, 200, { decisions: histRows(store, url.searchParams.get('owner') ?? undefined, url.searchParams.get('plan')), attribution: ATTRIBUTION })
+      if (req.method === 'GET' && url.pathname === '/api/history') {
+        const owner = url.searchParams.get('owner')
+        if (!owner || !isAddress(owner)) return json(res, 400, { error: 'owner (a Solana address) is required' })
+        return json(res, 200, { decisions: histRows(store, owner, url.searchParams.get('plan')), attribution: ATTRIBUTION })
+      }
       if (req.method === 'GET' && url.pathname === '/api/calls') return json(res, 200, { calls: store.calls() })
       return json(res, 404, { error: 'not found' })
     } catch (e) {

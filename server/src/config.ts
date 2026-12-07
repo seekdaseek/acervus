@@ -18,6 +18,10 @@ export interface Config {
   periodS: number
   /** mainnet RPC used only to look for a Seeker Genesis Token (the token lives on mainnet) */
   sgtRpcUrl: string
+  /** domain the wallet signs in to (Sign In With Solana) */
+  authDomain: string
+  /** HMAC key for session tokens (optional; random per process when unset) */
+  sessionSecret: string | undefined
   /** RPC for the faucet's chain calls (devnet only) */
   rpcUrl: string
   /** 'acervus test dollar' (tUSD) mint on devnet; public address, safe in env */
@@ -44,6 +48,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     network: network === 'mainnet' ? 'mainnet' : 'devnet',
     periodS: network === 'mainnet' ? 604_800 : periodOf(env.ACERVUS_PERIOD_S),
     sgtRpcUrl: env.SGT_RPC_URL ?? 'https://api.mainnet-beta.solana.com',
+    authDomain: env.ACERVUS_AUTH_DOMAIN || 'acervus.ochinimus.app',
+    sessionSecret: env.SESSION_SECRET || undefined,
     rpcUrl: env.SOLANA_RPC_URL ?? (network === 'mainnet' ? 'https://api.mainnet-beta.solana.com' : 'https://api.devnet.solana.com'),
     tusdMint: env.TUSD_MINT || undefined,
     faucetKeypair: env.FAUCET_KEYPAIR || undefined,

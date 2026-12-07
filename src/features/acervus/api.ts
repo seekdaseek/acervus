@@ -32,12 +32,12 @@ export interface Heap {
   avgCostUsd: number | null; currentPriceUsd: number | null; last: DecisionRow | null; nextRunTs: number | null /* unix seconds */; network: 'devnet' | 'mainnet'; label: string | null; attribution: Attribution
 }
 
-export async function api<T>(path: string, init?: { method?: 'GET' | 'POST'; body?: unknown }): Promise<T> {
+export async function api<T>(path: string, init?: { method?: 'GET' | 'POST'; body?: unknown; token?: string }): Promise<T> {
   let res: Response
   try {
     res = await fetch(getApiBase() + path, {
       method: init?.method ?? 'GET',
-      headers: init?.body ? { 'content-type': 'application/json' } : undefined,
+      headers: { ...(init?.body ? { 'content-type': 'application/json' } : {}), ...(init?.token ? { authorization: `Bearer ${init.token}` } : {}) },
       body: init?.body ? JSON.stringify(init.body) : undefined,
     })
   } catch {

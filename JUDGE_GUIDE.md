@@ -45,7 +45,7 @@ Code: `server/src/chain/swap.ts`; failure paths (wrong pair, amount, slippage, p
 
 ## 5. Tests
 
-`cd server && npm ci && npm test`: 94 tests, 90 pass, 0 fail, 4 skipped (they need a local validator; `LOCALNET_RPC` set runs them, and the on-chain lifecycle was run that way, see LOG.md "Step 4").
+`cd server && npm ci && npm test`: 104 tests, 100 pass, 0 fail, 4 skipped (they need a local validator; `LOCALNET_RPC` set runs them, and the on-chain lifecycle was run that way, see LOG.md "Step 4").
 The app type-checks: `npm ci && npx tsc --noEmit`.
 
 ## 6. Mobile
@@ -55,6 +55,17 @@ The app type-checks: `npm ci && npx tsc --noEmit`.
 | Connect and sign through Seed Vault on a Seeker | `docs/screens/step1-seeker-*.png`, `docs/screens/step5-*.png`, logcat in `docs/seeker-sign-*.txt` |
 | The app follows the server's network by itself (no cluster setting to find) | `src/features/acervus/use-acervus.ts`, screenshots `step5-seeker-cluster-mismatch-before.png` and `step5-seeker-devnet-approve-active.png` |
 | Notifications are local (expo-notifications), not push | `src/features/acervus/notify.ts` header; README |
+
+## 6b. Who can act on a plan (audit fixes F1 to F3)
+
+| Claim | Check |
+|---|---|
+| Every call that changes anything (grant-tx, register, run-now, revoke-tx, revoked) needs a sign-in from the wallet it names | `curl -s -X POST https://acervus.ochinimus.app/api/plan/run-now -d '{"owner":"<wallet>"}'` returns 401; with a token for another wallet 403. Tests: `server/src/security.test.ts` |
+| The sign-in is a Sign In With Solana message signed by the wallet (domain acervus.ochinimus.app, nonce, expiry); the server verifies the ed25519 signature | `curl -s -X POST https://acervus.ochinimus.app/api/auth/nonce -d '{"owner":"<wallet>"}'` returns the message to sign. Code: `server/src/auth.ts`; the app signs in right after connect (`src/features/acervus/session.ts`) |
+| A manual run that skips cannot cost a period its scheduled run | test "a manual SKIP does not cost the period its scheduled run" |
+| Register keeps only a plan that matches the delegation record on chain (amount per period, period length, end date) | test "register refuses a plan that differs from the grant on chain"; code `Planner.registerPlan` |
+| `/api/history` needs an owner | `curl -s -o /dev/null -w '%{http_code}' https://acervus.ochinimus.app/api/history` prints 400 |
+| The release manifest requests no storage or DUMP permission | `aapt dump permissions release/acervus-1.0.0-release.apk` (plugin `plugins/with-strip-permissions.js`) |
 
 ## 7. Seeker Genesis Token perk
 
