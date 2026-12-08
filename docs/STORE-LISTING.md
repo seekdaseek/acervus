@@ -26,6 +26,8 @@ Prices come from CoinGecko through our server. The app never holds an API key.
 
 **Release notes v1.0:** First release. Plan, Heap, History, About. Home-screen widget. Local notifications.
 
+**Release notes 1.0.3:** Heap chart: the ceiling price label no longer overlaps its caption at any price length. 1.0.3 is built for arm64 Android devices (Seeker and modern phones); it does not run on x86 emulators.
+
 **Screenshots:** `docs/screens/second-pass/` (`seeker-dark-heap.png`, `seeker-dark-history.png`, `seeker-dark-plan.png`, `seeker-dark-about-open.png` are 1200x2670 from the Seeker; light versions alongside).
 
 **Privacy and terms URLs:** https://acervus.ochinimus.app/privacy and https://acervus.ochinimus.app/terms (served by the server; they name no support contact, add one before you submit).

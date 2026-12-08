@@ -5,9 +5,11 @@ import { useUniwind } from 'uniwind'
 import { COLORS } from './ui'
 import type { DecisionRow } from './api'
 import { usd } from './format'
+import { placeLabels } from './chart-labels'
 
 const H = 210
-const PAD = { l: 8, r: 58, t: 14, b: 24 }
+const PAD = { l: 8, r: 64, t: 14, b: 24 }
+const LABEL_GAP = 14 // label font is 11, so 14 keeps lines apart
 
 /**
  * 30 days of CoinGecko price, the user's ceiling as a dashed line, one dot per decision:
@@ -31,7 +33,10 @@ export function PriceChart({ prices, ceiling, decisions, selectedId, onSelect }:
     const y = (v: number) => PAD.t + (1 - (v - yMin) / (yMax - yMin)) * ih
     // a refused repeat pull is not a price decision, so it gets no dot (it is still in History)
     const dots = decisions.filter((d) => d.ts >= t0 && d.price_usd && d.code !== 'week_already_pulled').map((d) => ({ d, cx: x(d.ts), cy: y(d.price_usd as number) }))
-    return { x, y, lo, hi, line: prices.map(([t, v]) => `${x(t).toFixed(1)},${y(v).toFixed(1)}`).join(' '), dots, iw, yMin, yMax }
+    // right-edge labels: top price, ceiling (if any), bottom price, spread so they never sit on each other
+    const ys = placeLabels([y(hi), ...(ceiling ? [y(ceiling)] : []), y(lo)], { gap: LABEL_GAP, min: LABEL_GAP / 2, max: H - PAD.b + 6 })
+    const labelY = { hi: ys[0], ceiling: ceiling ? ys[1] : 0, lo: ys[ys.length - 1] }
+    return { x, y, labelY, lo, hi, line: prices.map(([t, v]) => `${x(t).toFixed(1)},${y(v).toFixed(1)}`).join(' '), dots, iw, yMin, yMax }
   }, [w, prices, ceiling, decisions])
 
   return (
@@ -41,13 +46,13 @@ export function PriceChart({ prices, ceiling, decisions, selectedId, onSelect }:
           <Svg width={w} height={H}>
             <Line x1={PAD.l} x2={w - PAD.r} y1={g.y(g.hi)} y2={g.y(g.hi)} stroke="rgba(138,151,166,0.18)" strokeWidth={1} />
             <Line x1={PAD.l} x2={w - PAD.r} y1={g.y(g.lo)} y2={g.y(g.lo)} stroke="rgba(138,151,166,0.18)" strokeWidth={1} />
-            <SvgText x={w - PAD.r + 6} y={g.y(g.hi) + 4} fill="#8A97A6" fontSize={11}>{usd(g.hi)}</SvgText>
-            <SvgText x={w - PAD.r + 6} y={g.y(g.lo) + 4} fill="#8A97A6" fontSize={11}>{usd(g.lo)}</SvgText>
+            <SvgText x={w - PAD.r + 6} y={g.labelY.hi + 4} fill="#8A97A6" fontSize={11}>{usd(g.hi)}</SvgText>
+            <SvgText x={w - PAD.r + 6} y={g.labelY.lo + 4} fill="#8A97A6" fontSize={11}>{usd(g.lo)}</SvgText>
             <Polyline points={g.line} fill="none" stroke={lineColor} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
             {ceiling ? (
               <>
                 <Line x1={PAD.l} x2={w - PAD.r} y1={g.y(ceiling)} y2={g.y(ceiling)} stroke={COLORS.heap} strokeWidth={2} strokeDasharray="6 5" />
-                <SvgText x={w - PAD.r + 6} y={g.y(ceiling) + 4} fill={COLORS.heap} fontSize={11} fontWeight="bold">ceiling</SvgText>
+                <SvgText x={w - PAD.r + 6} y={g.labelY.ceiling + 4} fill={COLORS.heap} fontSize={11} fontWeight="bold">ceiling</SvgText>
               </>
             ) : null}
             {g.dots.map(({ d, cx, cy }) => {
