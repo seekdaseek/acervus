@@ -87,3 +87,15 @@ v1.0.0 and its asset are left untouched as history (the asset there is the older
 - Tags: v1.0.0 -> b7ebc31 untouched; v1.0.1 -> eca01d5; local v1.0.1 APK sha256 2a5334d1...4399 equals the Release digest reported.
 - Server: key=set, plan=pro, devnet; scheduler runs plans (runDue lines in pm2 out log).
 VERDICT: PASS. Next: video shot list review, then video in his voice; then the SUBMISSION file.
+
+## FINAL AUDIT, Dec 8 2026 ~15:30 UTC (Claude, review chat)
+Binding rules re-read live from the listing API (long-tail-seeker-mobile-apps-with-coingecko-data).
+PASS
+- Fresh clone at HEAD: server 106 tests, 102 pass, 0 fail, 4 skipped; chart-labels 26/26.
+- 45 commits, every one seekdaseek with the noreply address, no trailers. No key or CG- string in tracked files or history (only a test-only secret constant).
+- Built-during-hackathon rule: README "What came from earlier work" states what is new from Dec 1 and names the reused nuntius chain layer (mandate-chain.ts, allowance.ts, tx.ts) and the untouched template first commit. This meets "the README must describe" what was built from Dec 1.
+- Required README parts present: setup, server/.env.example, How the CoinGecko API is used, How Solana Mobile is used, releases link, Data by CoinGecko.
+- Live: /api/health ok, plan pro, keyConfigured true, devnet, attribution present.
+- release/acervus-1.0.3-release.apk sha256 1104458676d1cd3d7cb25ac9734b6e6021b5e79cfe22e73218078f73175de18e matches the published digest (build chat).
+FAIL
+F7 1.0.3 is arm64-v8a only. The listing lets judges test "an Android device or an emulator with the Fake Wallet", and disqualifies "apps where the wallet flow does not work when judges install the APK". An x86_64 emulator cannot install 1.0.3. Fix: build a universal APK (arm64-v8a + x86_64) as 1.0.4 (versionCode 5, new tag, nothing moved), install-test it on an x86_64 emulator with a non-Seed-Vault wallet (connect + sign), and on the Seeker. Then remove the "arm64 only" lines from README and STORE-LISTING and point SUBMISSION at 1.0.4.

@@ -80,4 +80,3 @@ Built on the solana-mobile `expo-kit-wallet` template (the first commit in this 
 ## Releases
 The signed release APK is attached to the newest GitHub Release (https://github.com/seekdaseek/acervus/releases/latest). Every new build gets a new patch tag (v1.0.1, v1.0.2, ...); older tags and their APKs are kept as history and never moved.
 
-1.0.3 is built for arm64 Android devices (Seeker and modern phones); it does not run on x86 emulators.

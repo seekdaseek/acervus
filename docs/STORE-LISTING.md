@@ -26,7 +26,7 @@ Prices come from CoinGecko through our server. The app never holds an API key.
 
 **Release notes v1.0:** First release. Plan, Heap, History, About. Home-screen widget. Local notifications.
 
-**Release notes 1.0.3:** Heap chart: the ceiling price label no longer overlaps its caption at any price length. 1.0.3 is built for arm64 Android devices (Seeker and modern phones); it does not run on x86 emulators.
+**Release notes 1.0.4:** Universal APK (arm64-v8a and x86_64), so it installs on the Seeker, on phones and on x86_64 emulators with the Fake Wallet. 1.0.3 added the Heap chart fix: the ceiling price label no longer overlaps its caption at any price length.
 
 **Screenshots:** `docs/screens/second-pass/` (`seeker-dark-heap.png`, `seeker-dark-history.png`, `seeker-dark-plan.png`, `seeker-dark-about-open.png` are 1200x2670 from the Seeker; light versions alongside).
 
