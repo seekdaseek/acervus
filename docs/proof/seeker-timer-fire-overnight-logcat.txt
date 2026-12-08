@@ -1,0 +1,236 @@
+Overnight proof, Seeker SM02E4060327059, phone time UTC+2. Captured by a host-side 'adb logcat -v time' filter (acervus-bg, WM-WorkerWrapper, ActivityManager) running all night; unedited except that the lines before the window are cut.
+Last time the app was opened: 2026-12-07 13:53 phone (see overnight-last-open.txt). Not opened again until after this capture was read (2026-12-08 09:54 phone, top activity was the launcher).
+Window: every line below is later than 17:53 phone, i.e. more than 4 h after the last open, so the 4 h sign-in token had expired for all of them.
+
+12-07 18:01:39.125 I/ReactNativeJS(32135): acervus-bg start
+12-07 18:01:39.944 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-07 18:01:39.970 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=7018026e-9c6b-49b5-83ba-5b9c6e7e3463, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-07 18:15:28.326 I/WM-WorkerWrapper( 3875): Worker result SUCCESS for Work [ id=14eb1972-ba69-4138-bf5a-9dcf76dc80b0, class=com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-07 18:15:57.870 I/WM-WorkerWrapper( 3648): Worker result SUCCESS for Work [ id=50b149d2-2ca8-4088-9d34-aba0ff8c5569, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-07 18:19:01.016 I/ReactNativeJS(32135): acervus-bg start
+12-07 18:19:01.486 I/ReactNativeJS(32135): acervus-bg done notified=1 widgetUpdated=true
+12-07 18:19:01.499 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=d19056f0-3ac0-4e11-8c11-74f671e62702, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-07 18:34:31.143 I/ReactNativeJS(32135): acervus-bg start
+12-07 18:34:31.877 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-07 18:34:31.921 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=7b40d9d7-9196-43dd-bb11-82357105131e, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-07 18:45:28.448 I/WM-WorkerWrapper( 3875): Worker result SUCCESS for Work [ id=13045bff-d5a5-4235-a2f4-36912f51e690, class=com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-07 18:45:57.940 I/WM-WorkerWrapper( 3648): Worker result SUCCESS for Work [ id=9406de05-c0b2-4d1f-a867-e0a8e7fac682, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-07 18:52:35.112 I/ReactNativeJS(32135): acervus-bg start
+12-07 18:52:35.620 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-07 18:52:35.653 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=f7d027d7-fe9d-4e27-a200-e5cf74612a59, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-07 19:09:32.449 I/ReactNativeJS(32135): acervus-bg start
+12-07 19:09:32.916 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-07 19:09:32.949 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=b2c44132-df28-4457-80e1-bd6e3fdbae78, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-07 19:15:28.388 I/WM-WorkerWrapper( 3875): Worker result SUCCESS for Work [ id=98e6c6f8-8502-43cc-ba4a-e5fa766c1ce8, class=com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-07 19:15:57.887 I/WM-WorkerWrapper( 3648): Worker result SUCCESS for Work [ id=43f0b005-42ac-4a76-942c-f61f03fbc7ef, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-07 19:25:54.039 I/ReactNativeJS(32135): acervus-bg start
+12-07 19:25:54.500 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-07 19:25:54.532 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=a21716a0-692f-4a08-a897-b0437b44e8cb, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-07 19:41:46.450 I/ReactNativeJS(32135): acervus-bg start
+12-07 19:41:46.865 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-07 19:41:46.881 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=e50f98bf-e77c-4951-896a-3796d7887fdd, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-07 19:45:28.357 I/WM-WorkerWrapper( 3875): Worker result SUCCESS for Work [ id=44e3de46-d403-4c78-bfcc-1dcb8fb6abd2, class=com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-07 19:45:57.893 I/WM-WorkerWrapper( 3648): Worker result SUCCESS for Work [ id=6feaca92-432f-4529-ac18-ca58e6aa9072, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-07 19:57:42.866 I/ReactNativeJS(32135): acervus-bg start
+12-07 19:57:43.407 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-07 19:57:43.422 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=44ae4b7d-98e9-4800-8630-09bec5dd3688, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-07 20:14:01.405 I/ReactNativeJS(32135): acervus-bg start
+12-07 20:14:01.958 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-07 20:14:01.983 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=b8fa6098-3a5f-472a-9515-3f5cbed0cedd, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-07 20:15:28.393 I/WM-WorkerWrapper( 3875): Worker result SUCCESS for Work [ id=550f44f2-92d0-49c6-906e-5281a634ef38, class=com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-07 20:15:57.912 I/WM-WorkerWrapper( 3648): Worker result SUCCESS for Work [ id=4fd0b7ff-5287-4e9b-84fb-9221a8302e14, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-07 20:29:12.674 I/ReactNativeJS(32135): acervus-bg start
+12-07 20:29:13.165 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-07 20:29:13.181 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=3b764042-a7b7-4850-a0e7-266952f1aaa0, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-07 20:45:13.057 I/ReactNativeJS(32135): acervus-bg start
+12-07 20:45:13.680 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-07 20:45:13.695 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=e20b8a0f-3e85-4d88-9bc0-85bfb1190da2, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-07 20:45:28.369 I/WM-WorkerWrapper( 3875): Worker result SUCCESS for Work [ id=8e1ddeec-5d76-4b53-b6d7-bceaa733bb23, class=com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-07 20:45:57.891 I/WM-WorkerWrapper( 3648): Worker result SUCCESS for Work [ id=2f134009-d94d-4b53-acd5-38ef500c5059, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-07 21:00:22.457 I/ReactNativeJS(32135): acervus-bg start
+12-07 21:00:22.979 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-07 21:00:22.994 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=246a10fb-855f-4bf1-8a77-5ed6825ff7b7, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-07 21:15:27.868 I/ReactNativeJS(32135): acervus-bg start
+12-07 21:15:28.342 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-07 21:15:28.364 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=b06bd348-49db-4b13-ac63-1077b6b09302, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-07 21:15:28.481 I/WM-WorkerWrapper( 3875): Worker result SUCCESS for Work [ id=565cc3ca-43b4-4ac1-be79-90a0e91fee42, class=com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-07 21:15:57.935 I/WM-WorkerWrapper( 3648): Worker result SUCCESS for Work [ id=cd0630ba-2680-4853-8941-a63e5823e9f7, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-07 21:32:51.772 I/ReactNativeJS(32135): acervus-bg start
+12-07 21:32:52.277 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-07 21:32:52.302 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=c36cc78f-d5d6-4723-bf8b-9b6cc5f6e642, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-07 21:45:28.373 I/WM-WorkerWrapper( 3875): Worker result SUCCESS for Work [ id=93077884-cc4d-4772-ae91-2305bf6bc83a, class=com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-07 21:45:57.886 I/WM-WorkerWrapper( 3648): Worker result SUCCESS for Work [ id=2566f5f9-5024-4ddf-bad9-3147b75725dc, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-07 21:48:04.387 I/ReactNativeJS(32135): acervus-bg start
+12-07 21:48:04.907 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-07 21:48:04.924 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=53b68a95-cc93-4410-8968-9e59513db093, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-07 22:03:41.466 I/ReactNativeJS(32135): acervus-bg start
+12-07 22:03:41.976 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-07 22:03:42.014 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=ed64da12-b8f0-4b99-a2b6-84342c0e8787, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-07 22:15:28.364 I/WM-WorkerWrapper( 3875): Worker result SUCCESS for Work [ id=b69e5af5-f754-49ba-8a2b-e8f94d6c24db, class=com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-07 22:15:57.927 I/WM-WorkerWrapper( 3648): Worker result SUCCESS for Work [ id=e058badc-7a72-4fb2-8a3b-ad14b4452ba8, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-07 22:20:20.223 I/ReactNativeJS(32135): acervus-bg start
+12-07 22:20:20.753 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-07 22:20:20.780 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=98d757af-d985-481f-b054-c47de88216ba, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-07 22:44:07.776 I/ReactNativeJS(32135): acervus-bg start
+12-07 22:44:08.239 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-07 22:44:08.259 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=d9123748-79ff-4932-b8e8-6b0cb7614c6e, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-07 22:45:28.361 I/WM-WorkerWrapper( 3875): Worker result SUCCESS for Work [ id=3f1fda0d-5480-4767-a9d0-d77f0fdd7c3a, class=com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-07 22:45:57.925 I/WM-WorkerWrapper( 3648): Worker result SUCCESS for Work [ id=69c7aac3-d17e-4c19-ae34-641973a2ed38, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-07 23:02:13.817 I/ReactNativeJS(32135): acervus-bg start
+12-07 23:02:14.384 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-07 23:02:14.436 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=b5eaef37-1479-4bf4-8b24-c341d9712611, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-07 23:15:28.467 I/WM-WorkerWrapper( 3875): Worker result SUCCESS for Work [ id=0b9b6cd6-3498-48f8-ac3f-77b3bb9148c5, class=com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-07 23:15:57.914 I/WM-WorkerWrapper( 3648): Worker result SUCCESS for Work [ id=c99d164d-aa06-4e7d-abe9-c260ff11b526, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-07 23:24:27.684 I/ReactNativeJS(32135): acervus-bg start
+12-07 23:24:28.209 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-07 23:24:28.227 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=f3fb1939-e71e-4f1c-adc4-768559b1242d, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-07 23:42:32.820 I/ReactNativeJS(32135): acervus-bg start
+12-07 23:42:33.314 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-07 23:42:33.334 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=b9c2896c-a330-4d97-9a96-b032c17c3834, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-07 23:45:28.355 I/WM-WorkerWrapper( 3875): Worker result SUCCESS for Work [ id=1dd6f2d0-952e-4554-bbf0-f47007f88083, class=com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-07 23:45:57.889 I/WM-WorkerWrapper( 3648): Worker result SUCCESS for Work [ id=cc37b5e6-a7eb-463d-b305-67f3f56aceea, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 00:01:04.461 I/ReactNativeJS(32135): acervus-bg start
+12-08 00:01:05.146 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-08 00:01:05.164 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=01cfe40b-3093-4924-9dab-3f394bf6523b, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 00:13:15.127 I/WM-WorkerWrapper( 3875): Worker result SUCCESS for Work [ id=ba77c727-5e24-49c7-9604-591fd047787d, class=com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 00:13:44.682 I/WM-WorkerWrapper( 3648): Worker result SUCCESS for Work [ id=800d1c1a-859f-4222-82bb-0103fb4ee913, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 00:16:18.762 I/ReactNativeJS(32135): acervus-bg start
+12-08 00:16:19.268 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-08 00:16:19.288 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=5965b336-14d0-43de-9f76-b62b8ab8ecc3, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 00:31:58.074 I/ReactNativeJS(32135): acervus-bg start
+12-08 00:31:58.592 I/ReactNativeJS(32135): acervus-bg done notified=1 widgetUpdated=true
+12-08 00:31:58.614 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=278bfa7c-e70d-40a6-8c70-7c64bfdef48c, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 00:45:28.387 I/WM-WorkerWrapper( 3875): Worker result SUCCESS for Work [ id=3e5e8d79-9396-4bb2-9b73-81dce9e28a85, class=com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 00:45:57.907 I/WM-WorkerWrapper( 3648): Worker result SUCCESS for Work [ id=c5b7f181-9f56-4851-a3ba-fd902f341d0d, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 00:48:05.781 I/ReactNativeJS(32135): acervus-bg start
+12-08 00:48:06.281 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-08 00:48:06.322 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=bd4351b9-7fdf-4738-9fb1-8658e9526da0, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 01:11:25.087 I/ReactNativeJS(32135): acervus-bg start
+12-08 01:11:25.741 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-08 01:11:25.762 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=30519bc8-c1c0-447e-9d15-d8e00cc0a625, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 01:15:28.519 I/WM-WorkerWrapper( 3875): Worker result SUCCESS for Work [ id=cbd99842-5cab-4aa2-9bff-5edb6706edd6, class=com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 01:15:57.871 I/WM-WorkerWrapper( 3648): Worker result SUCCESS for Work [ id=2c3923c9-e0e3-4aa3-8b2b-7e76a1a6eeb0, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 01:26:34.887 I/ReactNativeJS(32135): acervus-bg start
+12-08 01:26:35.471 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-08 01:26:35.493 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=252869db-0dc4-4082-a075-6103b2021532, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 01:42:19.287 I/ReactNativeJS(32135): acervus-bg start
+12-08 01:42:19.770 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-08 01:42:19.812 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=8db9377b-e479-4693-8a33-c2def8806c09, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 01:45:28.502 I/WM-WorkerWrapper( 3875): Worker result SUCCESS for Work [ id=d051e2ea-baaf-4640-8291-f5a5e0cd1529, class=com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 01:45:57.872 I/WM-WorkerWrapper( 3648): Worker result SUCCESS for Work [ id=6d4ca27b-e2e3-42e3-97a3-6828a696866b, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 02:06:12.901 I/ReactNativeJS(32135): acervus-bg start
+12-08 02:06:13.420 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-08 02:06:13.443 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=bea1959b-2b94-458a-aeb5-b68853dc1a53, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 02:15:28.492 I/WM-WorkerWrapper( 3875): Worker result SUCCESS for Work [ id=30bd9525-9bf9-4ff3-beb4-a69f5c9475db, class=com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 02:15:57.944 I/WM-WorkerWrapper( 3648): Worker result SUCCESS for Work [ id=97d353f1-c1bf-4a54-aed5-37e635fca46b, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 02:24:55.844 I/ReactNativeJS(32135): acervus-bg start
+12-08 02:24:56.474 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-08 02:24:56.498 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=9c2da300-1653-454e-8cb5-9098a799bd9b, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 02:40:38.164 I/ReactNativeJS(32135): acervus-bg start
+12-08 02:40:38.867 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-08 02:40:38.896 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=0baa0430-c0ef-45b5-85dd-be2697eb92d1, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 02:45:28.392 I/WM-WorkerWrapper( 3875): Worker result SUCCESS for Work [ id=e17c52bc-74c1-4f18-b85c-1f665e920856, class=com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 02:45:57.878 I/WM-WorkerWrapper( 3648): Worker result SUCCESS for Work [ id=7f5a315d-4e8d-4f36-a1d4-77ce5974d6f7, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 02:57:54.296 I/ReactNativeJS(32135): acervus-bg start
+12-08 02:57:54.786 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-08 02:57:54.828 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=345caf85-3dd2-4703-aee4-5a5280755cdd, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 03:15:27.870 I/ReactNativeJS(32135): acervus-bg start
+12-08 03:15:28.545 I/WM-WorkerWrapper( 3875): Worker result SUCCESS for Work [ id=498b4463-f493-49f4-9744-8beb618c2474, class=com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 03:15:28.610 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-08 03:15:28.628 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=562ce20d-91a5-4ec2-ac99-6318f9934084, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 03:15:57.975 I/WM-WorkerWrapper( 3648): Worker result SUCCESS for Work [ id=ca91e465-7714-4349-98c5-c7f49a02a016, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 03:32:51.844 I/ReactNativeJS(32135): acervus-bg start
+12-08 03:32:52.344 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-08 03:32:52.361 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=eb031df1-ceae-49c7-a3c5-70b7b673b5ae, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 03:45:28.484 I/WM-WorkerWrapper( 3875): Worker result SUCCESS for Work [ id=cf0af79f-2233-48bc-939f-4e886e0d0c96, class=com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 03:45:57.864 I/WM-WorkerWrapper( 3648): Worker result SUCCESS for Work [ id=762f2411-4f48-434b-adfd-ffcde660c5f4, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 03:49:20.002 I/ReactNativeJS(32135): acervus-bg start
+12-08 03:49:20.546 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-08 03:49:20.567 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=ba02a0ca-77b6-4e91-978b-bf9598d0862e, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 04:05:38.711 I/ReactNativeJS(32135): acervus-bg start
+12-08 04:05:39.180 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-08 04:05:39.213 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=58017dd8-971e-465d-b94f-28d814d61ecc, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 04:15:28.390 I/WM-WorkerWrapper( 3875): Worker result SUCCESS for Work [ id=dd0d1759-6bfc-4e1c-8eed-b8e3524540df, class=com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 04:15:57.877 I/WM-WorkerWrapper( 3648): Worker result SUCCESS for Work [ id=7f216760-ca3e-46ea-8228-453259930064, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 04:23:13.026 I/ReactNativeJS(32135): acervus-bg start
+12-08 04:23:13.543 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-08 04:23:13.578 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=ae148062-e36a-4395-878c-b8624dfceb79, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 04:40:46.538 I/ReactNativeJS(32135): acervus-bg start
+12-08 04:40:47.140 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-08 04:40:47.160 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=6dbcb58d-772a-4ef3-8a56-68a687b24fc4, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 04:45:28.353 I/WM-WorkerWrapper( 3875): Worker result SUCCESS for Work [ id=8e02fa83-d7eb-4a94-a9fd-6ea5fcc74a7b, class=com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 04:45:57.865 I/WM-WorkerWrapper( 3648): Worker result SUCCESS for Work [ id=0eca12e6-15f5-455b-8fbc-1942c3a04d92, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 04:56:46.341 I/ReactNativeJS(32135): acervus-bg start
+12-08 04:56:46.879 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-08 04:56:46.913 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=8ec014be-f4f9-49d1-b87d-a2207c8e333a, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 05:12:10.012 I/ReactNativeJS(32135): acervus-bg start
+12-08 05:12:10.491 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-08 05:12:10.540 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=91569b70-d9ed-4211-bbee-17fc19527d9d, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 05:15:28.393 I/WM-WorkerWrapper( 3875): Worker result SUCCESS for Work [ id=8c7e631c-08e4-44c9-9c6b-c3eeedc456e5, class=com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 05:15:57.913 I/WM-WorkerWrapper( 3648): Worker result SUCCESS for Work [ id=7a20bdf2-af85-430d-9c9d-4d20e5baaa49, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 05:30:28.519 I/ReactNativeJS(32135): acervus-bg start
+12-08 05:30:29.129 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-08 05:30:29.151 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=f9828f96-cb2e-4747-8306-31580dfa648d, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 05:45:28.306 I/WM-WorkerWrapper( 3875): Worker result SUCCESS for Work [ id=8b785a3f-35fa-45f0-98b8-075152fd407e, class=com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 05:45:29.223 I/ReactNativeJS(32135): acervus-bg start
+12-08 05:45:29.867 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-08 05:45:29.900 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=8f6845fe-a56f-43a0-9acc-1141d31a34bc, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 05:45:57.895 I/WM-WorkerWrapper( 3648): Worker result SUCCESS for Work [ id=cdc9f1d0-2454-4067-bbdf-364098b1eaee, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 06:06:02.523 I/ReactNativeJS(32135): acervus-bg start
+12-08 06:06:03.064 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-08 06:06:03.089 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=935408d7-0639-44a1-a11d-8476b8e8674e, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 06:15:28.402 I/WM-WorkerWrapper( 3875): Worker result SUCCESS for Work [ id=b50a5fa5-7b17-47cc-98a3-3f89ae62ae3f, class=com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 06:15:57.901 I/WM-WorkerWrapper( 3648): Worker result SUCCESS for Work [ id=df9fbefc-5ae6-437d-ac87-92985b97b355, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 06:21:28.294 I/ReactNativeJS(32135): acervus-bg start
+12-08 06:21:28.763 I/ReactNativeJS(32135): acervus-bg done notified=1 widgetUpdated=true
+12-08 06:21:28.789 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=19b90ac8-1628-45e2-b059-f053ea88d54e, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 06:37:01.052 I/ReactNativeJS(32135): acervus-bg start
+12-08 06:37:01.636 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-08 06:37:01.656 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=274850e9-fc5f-4257-a77b-b698ec4e7db9, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 06:45:28.392 I/WM-WorkerWrapper( 3875): Worker result SUCCESS for Work [ id=dad8104b-ad27-442e-9ba4-d2add224ce56, class=com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 06:45:57.876 I/WM-WorkerWrapper( 3648): Worker result SUCCESS for Work [ id=e741aa77-aa80-4e7c-bdaa-407c59ae3ae5, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 06:56:56.025 I/ReactNativeJS(32135): acervus-bg start
+12-08 06:56:56.621 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-08 06:56:56.656 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=7dae84cd-1a0e-4258-960e-d41c05829722, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 07:15:27.853 I/ReactNativeJS(32135): acervus-bg start
+12-08 07:15:28.403 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-08 07:15:28.426 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=69af60a8-b4c3-4321-8f99-f5007dff33e0, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 07:15:28.462 I/WM-WorkerWrapper( 3875): Worker result SUCCESS for Work [ id=6951492b-4af0-481f-a22e-5e0ffae0aa24, class=com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 07:15:57.949 I/WM-WorkerWrapper( 3648): Worker result SUCCESS for Work [ id=715c5810-0547-4a7e-9247-e0d8ebbd3133, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 07:32:51.730 I/ReactNativeJS(32135): acervus-bg start
+12-08 07:32:52.287 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-08 07:32:52.309 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=586f7a2f-f47d-4644-aeb9-c99d29c722c6, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 07:45:28.446 I/WM-WorkerWrapper( 3875): Worker result SUCCESS for Work [ id=8e391b97-5380-4d0b-b29b-b9a470958646, class=com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 07:45:57.881 I/WM-WorkerWrapper( 3648): Worker result SUCCESS for Work [ id=91b66a75-c4c9-4a92-9d12-ae9da1a3114f, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 07:51:21.760 I/ReactNativeJS(32135): acervus-bg start
+12-08 07:51:22.303 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-08 07:51:22.322 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=c8e1e1ef-4bc4-4c84-8c36-61c9ec39a7b8, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 08:07:14.848 I/ReactNativeJS(32135): acervus-bg start
+12-08 08:07:15.343 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-08 08:07:15.372 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=ca6b9e23-0bea-4028-af1a-62574c2c1972, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 08:15:28.369 I/WM-WorkerWrapper( 3875): Worker result SUCCESS for Work [ id=3308f4db-bd40-439e-a6dc-9e23db570cd3, class=com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 08:15:57.896 I/WM-WorkerWrapper( 3648): Worker result SUCCESS for Work [ id=9392e5f1-1bf2-4fbe-a1e9-af63eb2284aa, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 08:26:05.624 I/ReactNativeJS(32135): acervus-bg start
+12-08 08:26:06.119 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-08 08:26:06.143 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=04af912b-a851-428b-a6d2-f4daf07fd6bd, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 08:43:27.260 I/ReactNativeJS(32135): acervus-bg start
+12-08 08:43:27.882 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-08 08:43:27.909 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=f5b27818-768f-487a-a9d0-8ade3e68d5e7, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 08:45:28.377 I/WM-WorkerWrapper( 3875): Worker result SUCCESS for Work [ id=aa65a76b-126e-4592-a0e8-b999840b8924, class=com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 08:45:57.870 I/WM-WorkerWrapper( 3648): Worker result SUCCESS for Work [ id=71e6662c-5abc-4b5f-b887-12ebfeed800e, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 09:03:38.603 I/ReactNativeJS(32135): acervus-bg start
+12-08 09:03:39.093 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-08 09:03:39.113 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=82f6fe25-95cb-4666-9cf9-98de45d02ba5, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 09:15:28.625 I/WM-WorkerWrapper( 3875): Worker result SUCCESS for Work [ id=1a0ed90c-cebe-444e-a8b7-eb4739018575, class=com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 09:15:57.922 I/WM-WorkerWrapper( 3648): Worker result SUCCESS for Work [ id=712aacf1-8f17-412a-a613-3a8168857f96, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 09:21:01.457 I/ReactNativeJS(32135): acervus-bg start
+12-08 09:21:02.011 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-08 09:21:02.033 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=4ebc9ae8-671e-48c8-95de-7db3f194b28d, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 09:37:45.680 I/ReactNativeJS(32135): acervus-bg start
+12-08 09:37:46.160 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-08 09:37:46.180 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=c45a4dc6-9eb3-4834-9a51-ea182d0c67ea, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
+12-08 09:45:28.383 I/WM-WorkerWrapper( 3875): Worker result SUCCESS for Work [ id=4e8de7fb-f45e-4458-af97-02bcfef5c889, class=com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 09:45:57.872 I/WM-WorkerWrapper( 3648): Worker result SUCCESS for Work [ id=3627e363-d592-429a-a6ec-0e877807bc3e, tags={ com.reactnativeandroidwidget.RNWidgetBackgroundTaskWorker } ]
+12-08 09:53:13.658 I/ReactNativeJS(32135): acervus-bg start
+12-08 09:53:14.306 I/ReactNativeJS(32135): acervus-bg done notified=0 widgetUpdated=true
+12-08 09:53:14.338 I/WM-WorkerWrapper(32135): Worker result SUCCESS for Work [ id=5c224eba-46f6-4506-ab05-0bada79da4c4, tags={ expo.modules.backgroundtask.BackgroundTaskWork } ]
