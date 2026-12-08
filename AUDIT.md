@@ -76,3 +76,14 @@ Server now logs one line per auth event to the pm2 out log: `auth <ISO time> <ro
 
 ## Release v1.0.1 (Dec 7)
 v1.0.0 and its asset are left untouched as history (the asset there is the older build `0eed4932...`; later builds were not tagged). New build: versionName 1.0.1, versionCode 2, same signing cert (189a7a46...c839eb), no storage or DUMP permissions, installed on the Seeker (`dumpsys` versionName 1.0.1, versionCode 2) and the emulator. Tag v1.0.1 and its Release are created by a normal push; asset digest check below.
+
+## RE-AUDIT, Dec 7 2026 ~10:35 UTC (review chat)
+- F1 PASS: live, run-now with no token -> 401, with a junk bearer token -> 401. Wrong-wallet -> 403 is covered by the fail-before/pass-after tests (not re-run live: needs a second wallet's token).
+- F1 on the device PASS: auth log 10:11:38 run-now ASCQRp.. refused 401 -> 10:11:48 sign-in verified -> token ok. His Run now on the Seeker BOUGHT (he tapped at 10:11 UTC, before the scheduler's tick reached natX), tx 4th6BmhZicWE... finalized on devnet, err null. The manual buy consumed the period, so no scheduled natX run that period: correct behaviour.
+- F2 PASS by tests (register checked against the on-chain record; not attackable live without a fresh delegation).
+- F3 PASS: live /api/history without owner -> 400.
+- F4 PASS for storage: the v1.0.1 manifest has no READ/WRITE_EXTERNAL_STORAGE. CORRECTION to my own F4: android.permission.DUMP still appears in the manifest strings, but as the android:permission guard on WorkManager's DiagnosticsReceiver (a protection on who may call it), not a requested permission; the build chat's aapt dump permissions shows it is not requested. My first audit read it from raw strings and overstated it.
+- F5, F6: as recorded in FIXES (not re-checked line by line).
+- Tags: v1.0.0 -> b7ebc31 untouched; v1.0.1 -> eca01d5; local v1.0.1 APK sha256 2a5334d1...4399 equals the Release digest reported.
+- Server: key=set, plan=pro, devnet; scheduler runs plans (runDue lines in pm2 out log).
+VERDICT: PASS. Next: video shot list review, then video in his voice; then the SUBMISSION file.
