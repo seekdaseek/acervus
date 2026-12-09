@@ -39,7 +39,7 @@ export function Chip({ kind }: { kind: 'buy' | 'pull' | 'skip' }) {
 }
 
 export function Attrib({ a }: { a?: Attribution }) {
-  const x = a ?? { text: 'Data by CoinGecko', url: 'https://www.coingecko.com/en/api' }
+  const x = a ?? { text: 'Data provided by CoinGecko', url: 'https://www.coingecko.com' }
   return (
     <Text accessibilityRole="link" className="text-xs text-blue-600 underline dark:text-blue-400" onPress={() => void Linking.openURL(x.url)}>
       {x.text}

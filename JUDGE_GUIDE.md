@@ -29,7 +29,7 @@ Test token: "acervus test dollar" (tUSD), mint `DF5ByiAg86BX1bGFch4wZpRqyxUSmJct
 | CoinGecko is called by the server only, the app never holds a key | `curl -s https://acervus.ochinimus.app/api/calls` lists every CoinGecko call (endpoint, status); the app has no key: `grep -ri "x-cg" src/` finds nothing |
 | The Heap home screen draws the CoinGecko 30-day SOL price, the ceiling and every decision as a dot (filled = buy, hollow = skip, tap for the reason) | `curl -s https://acervus.ochinimus.app/api/chart?token=SOL` (about 120 points, cached 10 minutes), `src/features/acervus/chart.tsx`, screenshots in `docs/screens/second-pass/` |
 | Privacy and terms pages for the store listing | https://acervus.ochinimus.app/privacy and https://acervus.ochinimus.app/terms |
-| Attribution is shown wherever data is shown | "Data by CoinGecko" link on Plan, Heap, History (`src/features/acervus/*-screen.tsx`) |
+| Attribution is shown wherever data is shown | "Data provided by CoinGecko" link on Plan, Heap, History (`src/features/acervus/*-screen.tsx`) |
 
 ## 2b. SKR path (live, devnet, CoinGecko Analyst key)
 

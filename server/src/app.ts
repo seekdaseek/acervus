@@ -31,7 +31,7 @@ const PRIVACY = PAGE('Privacy', `<p><em>Applies to the acervus app (app.ochinimu
 <h2>What the server keeps</h2><p>Your wallet address, your plan, and each decision it makes for you (time, price, buy or skip, the reason, the transaction signature). It keeps no name, no email, no phone number, and no advertising or analytics identifiers. The app has no analytics.</p>
 <h2>Who can read your plan</h2><p>Anyone who knows your wallet address can read your plan, your history and your heap from the server. That is by design: it is the same information that is public on the Solana chain for your wallet. Only your wallet can change anything (grant, run now, revoke), and each of those needs your signed sign-in.</p>
 <h2>What we never have</h2><p>Your private keys. Signing happens in your wallet (Seed Vault on a Seeker). The server can only pull what your signed allowance permits, and you can revoke it from the app at any time.</p>
-<h2>Prices</h2><p>Prices come from CoinGecko through our server. The app holds no API key. Data by CoinGecko.</p>
+<h2>Prices</h2><p>Prices come from CoinGecko through our server. The app holds no API key. Data provided by CoinGecko.</p>
 <h2>Notifications</h2><p>Notifications are created on your device. No push service is used.</p>
 <h2>Network providers</h2><p>Requests pass through Cloudflare, which may log your IP address as part of normal operation. We do not use it to identify you.</p>
 <h2>Deleting your data</h2><p>Revoke the plan in the app to end the permission on chain. Plan and decision records are kept on the server while the service runs; ask to have your wallet's records deleted at the contact below.</p><h2>Contact</h2><p>ochinimus&#64;gmail&#46;com</p>`)

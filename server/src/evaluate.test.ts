@@ -113,14 +113,14 @@ test('SKR weekly amount over the mainnet cap is refused before any pricing matte
   assert.equal((await evaluate({ token: 'SKR', weeklyUsdc: 6, ceilingUsd: 0.05 }, r.cg, r.cfg, r.store, NOW)).decision.code, 'over_cap')
 })
 
-test('HTTP: /api/decide returns the decision + "Data by CoinGecko"; bad input is 400; key never in /api/calls', async () => {
+test('HTTP: /api/decide returns the decision + "Data provided by CoinGecko"; bad input is 400; key never in /api/calls', async () => {
   const { cfg, store, cg } = rig(solRoutes(100, Date.now() / 1000), { COINGECKO_API_KEY: 'SECRETKEY123' })
   const srv = createApp(cfg, cg, store).listen(0, '127.0.0.1')
   await new Promise((r) => srv.once('listening', r))
   const base = `http://127.0.0.1:${(srv.address() as AddressInfo).port}`
   try {
-    const ok = await (await fetch(base + '/api/decide', { method: 'POST', body: JSON.stringify({ token: 'SOL', weeklyUsdc: 5, ceilingUsd: 140 }) })).json() as { decision: { action: string }; attribution: { text: string } }
-    assert.equal(ok.decision.action, 'BUY'); assert.equal(ok.attribution.text, 'Data by CoinGecko')
+    const ok = await (await fetch(base + '/api/decide', { method: 'POST', body: JSON.stringify({ token: 'SOL', weeklyUsdc: 5, ceilingUsd: 140 }) })).json() as { decision: { action: string }; attribution: { text: string; url: string } }
+    assert.equal(ok.decision.action, 'BUY'); assert.equal(ok.attribution.text, 'Data provided by CoinGecko'); assert.equal(ok.attribution.url, 'https://www.coingecko.com')
     assert.equal((await fetch(base + '/api/decide', { method: 'POST', body: JSON.stringify({ token: 'DOGE', weeklyUsdc: 5 }) })).status, 400)
     assert.equal((await fetch(base + '/api/decide', { method: 'POST', body: '{nope' })).status, 400)
     assert.equal((await fetch(base + '/api/nothing')).status, 404)

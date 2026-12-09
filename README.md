@@ -50,7 +50,7 @@ All calls are made by the server, never the app; the key never leaves `server/.e
 - `/simple/price`: the price at decision time. Older than 10 minutes, or an error, means SKIP "no fresh price"; we never buy blind.
 - `/coins/{id}/market_chart`: the 30-day average (the default ceiling) and the 365-day series for the backtest ([docs/RESULTS.md](docs/RESULTS.md)).
 - onchain token price, pool liquidity and pool OHLCV for SKR (devnet decision path tested end to end; mainnet SKR swap not built).
-- "Data by CoinGecko", linked, appears wherever data is shown (Plan, Heap, History, About, widget).
+- "Data provided by CoinGecko", linked, appears wherever data is shown (Plan, Heap, History, About, widget).
 
 ## How Solana Mobile is used
 

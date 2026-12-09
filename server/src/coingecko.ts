@@ -2,7 +2,7 @@
 // Every call (cache hits excluded) is logged through the CallLog (SQLite) with endpoint, status, timestamp.
 import type { CgPlan } from './config.js'
 
-export const ATTRIBUTION = { text: 'Data by CoinGecko', url: 'https://www.coingecko.com/' } as const
+export const ATTRIBUTION = { text: 'Data provided by CoinGecko', url: 'https://www.coingecko.com' } as const
 
 export interface CallLog {
   record(entry: { endpoint: string; status: number; ts: number; note?: string }): void

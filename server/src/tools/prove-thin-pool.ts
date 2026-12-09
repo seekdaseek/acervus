@@ -16,7 +16,7 @@ const pool = await cg.topPool(TOKENS.SKR.mint)
 const limit = cfg.maxImpactPct
 const threshold = (pool.liquidityUsd / 2) * (limit / 100)
 line(`ran at ${new Date().toISOString()}`)
-line(`source: CoinGecko onchain (plan ${cfg.cgPlan}, key ${cfg.cgApiKey ? 'set' : 'NOT set'}), Data by CoinGecko`)
+line(`source: CoinGecko onchain (plan ${cfg.cgPlan}, key ${cfg.cgApiKey ? 'set' : 'NOT set'}), Data provided by CoinGecko`)
 line(`SKR mint ${TOKENS.SKR.mint}`)
 line(`SKR price from /onchain/simple/networks/solana/token_price: $${price.priceUsd}`)
 line(`deepest pool from /onchain/networks/solana/tokens/{mint}/pools: ${pool.address}`)

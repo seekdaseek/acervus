@@ -23,7 +23,7 @@ Node 22.13+ / TypeScript, no native deps (SQLite is `node:sqlite`). The app talk
 ## API
 
 - `GET /api/health`: plan, whether a key is configured (never the key), cap, attribution
-- `GET /api/quote?token=SOL|SKR`: price, 30-day average (SOL), "Data by CoinGecko"
+- `GET /api/quote?token=SOL|SKR`: price, 30-day average (SOL), "Data provided by CoinGecko"
 - `POST /api/decide {token, weeklyUsdc, ceilingUsd?}`: dry-run BUY/SKIP with the reason; recorded in history
 - `GET /api/history`, `GET /api/calls`: decisions and every CoinGecko call (endpoint, status, timestamp)
 

@@ -157,7 +157,7 @@ test('HTTP: plan routes, 404 without a plan, 429 on rapid run-now, history is pe
     const none = (await (await fetch(`${base}/api/history?owner=11111111111111111111111111111112`)).json()) as { decisions: unknown[] }
     assert.equal(none.decisions.length, 0)
     const heap = (await (await fetch(`${base}/api/heap?owner=${W}`)).json()) as { attribution: { text: string }; weeksBought: number }
-    assert.deepEqual([heap.attribution.text, heap.weeksBought], ['Data by CoinGecko', 1])
+    assert.deepEqual([heap.attribution.text, heap.weeksBought], ['Data provided by CoinGecko', 1])
   } finally { srv.close() }
 })
 
