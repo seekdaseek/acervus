@@ -1,0 +1,16 @@
+device abi: x86_64  api: 34
+apk: out/acervus-1.0.5-release.apk
+native libraries in the apk by abi:
+  arm64-v8a: 30
+  x86_64: 30
+  x86: 0
+  armeabi-v7a: 0
+Performing Streamed Install
+Success
+installed:  versionCode=6 minSdk=24 targetSdk=36  versionName=1.0.5 
+primaryCpuAbi: primaryCpuAbi=x86_64
+process alive after 20 s: pid 3174
+logcat: no UnsatisfiedLinkError, no FATAL EXCEPTION
+logcat lines mentioning the app: 40
+screenshot bytes: 22356
+RESULT: PASS

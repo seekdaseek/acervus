@@ -78,7 +78,9 @@ AI assistance: this project was built with Claude Code as a coding assistant.
 Built on the solana-mobile `expo-kit-wallet` template (the first commit in this repo is that template, untouched).
 
 ## Releases
-The signed release APK is attached to the newest GitHub Release (https://github.com/seekdaseek/acervus/releases/latest). Every new build gets a new patch tag (v1.0.1, v1.0.2, ...); older tags and their APKs are kept as history and never moved.
+The signed release APK (v1.0.5, universal arm64-v8a + x86_64) is attached to the newest GitHub Release: https://github.com/seekdaseek/acervus/releases/tag/v1.0.5 (also https://github.com/seekdaseek/acervus/releases/latest). Every new build gets a new patch tag (v1.0.1, v1.0.2, ...); older tags and their APKs are kept as history and never moved.
+
+**x86_64 emulator check (1.0.5).** The same workflow passed on the 1.0.5 Release asset (run 48261873261: `primaryCpuAbi=x86_64`, process alive after 20 s, no `UnsatisfiedLinkError` or `FATAL EXCEPTION`); files in `docs/proof/x86_64-emulator-1.0.5/`. 1.0.5 only changes the attribution text to "Data provided by CoinGecko".
 
 **x86_64 emulator check (1.0.4).** The 1.0.4 APK is universal (arm64-v8a and x86_64). The GitHub Actions workflow `.github/workflows/x86-emulator.yml` (manual trigger, ubuntu-latest with KVM) installed the Release asset on an x86_64 Android 14 emulator, launched it, waited 20 s and checked the process and logcat. Run 48099245383: device abi x86_64, `primaryCpuAbi=x86_64`, process alive, no `UnsatisfiedLinkError` or `FATAL EXCEPTION`, and the app drew its Connect screen. The report, logcat and screenshot are in `docs/proof/x86_64-emulator/`. What this proves: the app installs and runs on x86_64. What it does not: the wallet flow on x86_64. That flow is the same JavaScript, proven on arm64 and on the Seeker (connect, sign-in and grant on the Seeker; the second wallet's grant and the over-ceiling skip in `docs/proof/`). The emulator run did not connect a wallet.
 

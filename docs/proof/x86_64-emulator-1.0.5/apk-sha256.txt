@@ -1,0 +1,1 @@
+384e156359a63e5f99ef349d1582904e424876f639e57f504e6dde5b13f8e9fd  out/acervus-1.0.5-release.apk
